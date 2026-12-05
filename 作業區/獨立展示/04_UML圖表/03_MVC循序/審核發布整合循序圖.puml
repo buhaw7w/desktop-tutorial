@@ -1,0 +1,66 @@
+@startuml ReviewPublishSequence
+' 中文說明：依FR-12、14～17規劃，由整合端驗證身分和業者擁有權，資料庫以同一交易完成發布。
+title 業者送審、管理員審核與發布（整合設計）\n11/21 3.5.5｜L3 P.38～39、L13 P.18～19
+skinparam defaultFontName Microsoft JhengHei
+skinparam defaultFontSize 15
+skinparam shadowing false
+hide footbox
+autonumber
+actor 旅行社人員 as A
+actor 管理員 as M
+boundary "業者頁／審核頁\nView／Boundary" as V
+control "上架與審核服務\nController／Control" as C
+entity "商品版本、梯次、報價\nModel／Entity（資料庫）" as D
+A -> V : 填商品、出發日、價格及聯絡窗口，儲存草稿
+V -> C : 儲存草稿
+activate C
+C -> C : 驗證身分、業者擁有權與欄位
+alt 權限或資料有誤
+  C --> V : 顯示原因，保留表單內容
+else 可儲存
+  C -> D : 寫入業者自己的商品草稿
+  D --> C : 回傳儲存結果
+  C --> V : 顯示儲存結果
+end
+deactivate C
+A -> V : 以有效草稿送審
+V -> C : 提交版本
+activate C
+C -> C : 再驗權限、必填資料及待審狀態
+alt 可以送審
+  C -> D : 寫入待審版本及時間
+  D --> C : 回傳寫入結果
+  C --> V : 顯示送審結果
+else 資料有誤或同版本已待審
+  C --> V : 說明原因，無新增送審紀錄
+end
+deactivate C
+M -> V : 選取已成功送審的待審版本
+V -> C : 讀取待審內容
+activate C
+C -> C : 驗證管理員權限
+alt 有權限
+  C -> D : 讀取待審商品及對應資料
+  D --> C : 回傳結果
+  C --> V : 顯示待審內容或查詢失敗
+else 無權限
+  C --> V : 拒絕存取
+end
+deactivate C
+M -> V : 核准發布或填原因退回
+V -> C : 送出審核決定
+activate C
+C -> C : 驗證管理員權限與版本仍待審
+alt 無權限或狀態已變更
+  C --> V : 顯示原因並重新載入審核資料
+else 退回
+  C -> D : 寫入退回狀態及原因
+  D --> C : 回傳寫入結果
+  C --> V : 顯示結果，寫入成功後供業者查看原因
+else 核准
+  C -> D : 同一交易寫入商品、梯次、報價及發布狀態
+  D --> C : 全部成功，或撤銷寫入
+  C --> V : 成功才公開；失敗留待審並提示重試
+end
+deactivate C
+@enduml

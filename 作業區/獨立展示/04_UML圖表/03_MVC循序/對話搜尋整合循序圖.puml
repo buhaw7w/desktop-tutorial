@@ -1,0 +1,47 @@
+@startuml IntegratedSearchSequence
+' 中文說明：依FR-01～06規劃；前端目前只展示固定資料。斜體或星號不可取代清楚的訊息名稱。
+title 對話搜尋與商品查詢（整合設計）\n11/21 3.5.5｜L3 P.38～39、L13 P.18～19
+skinparam defaultFontName Microsoft JhengHei
+skinparam defaultFontSize 15
+skinparam shadowing false
+hide footbox
+autonumber
+actor 旅客 as U
+boundary "搜尋頁\nView／Boundary" as V
+control "搜尋整合服務\nController／Control" as C
+entity "商品、梯次、報價\nModel／Entity（資料庫）" as D
+participant "外部 AI\n條件整理" as A
+U -> V : 輸入或補充需求
+V -> C : 送出本輪文字及既有條件
+activate C
+C -> A : 整理日期、目的地、天數、預算
+activate A
+A --> C : 回傳候選條件，或回報異常
+deactivate A
+alt AI整理失敗
+  C --> V : 保留已輸入資料，顯示重試或一般篩選
+else 整理完成
+  C -> C : 驗證欄位並保留未修改條件
+  C --> V : 顯示摘要，缺少的欄位請旅客補充
+end
+deactivate C
+opt 旅客取得並確認有效條件
+  U -> V : 確認搜尋
+  V -> C : 送出已確認條件
+  activate C
+  C -> D : 只查已發布商品及匹配梯次
+  activate D
+  D --> C : 回傳查詢結果或失敗
+  deactivate D
+  alt 成功且有商品
+    C -> C : 依條件排序，組合同一梯次的報價與來源
+    C --> V : 商品卡資料
+    V --> U : 顯示日期、價格、業者及詳情入口
+  else 成功但零筆
+    C --> V : 顯示查無結果，讓旅客決定是否調整條件
+  else 查詢失敗
+    C --> V : 保留確認條件，顯示重試
+  end
+  deactivate C
+end
+@enduml

@@ -1,0 +1,96 @@
+@startuml CrossEndActivity
+' 中文說明：各欄代表實際負責的角色或系統區，沿用既有搜尋、送審及發布流程。
+' 兩條粗線只同步同一次查詢的兩項讀取；各位旅客的請求獨立。
+title 商品從上架到旅客查詢（跨端活動圖）\n12/5｜L3 P.43 判斷、P.44 分流匯合、P.45 泳道
+skinparam defaultFontName Microsoft JhengHei
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam activityDiamondBackgroundColor #FFF3CC
+skinparam activityDiamondBorderColor #B42318
+skinparam activityBorderThickness 2
+skinparam activityBarColor #202020
+|旅行社業者端|
+start
+:填寫商品、梯次、價格與窗口\n完成草稿後送審;
+|平台整合端|
+:檢查身分、商品擁有權、\n資料及送審版本;
+if (可送審？) then (是)
+else (否)
+  |旅行社業者端|
+  :顯示原因，保留原草稿或待審版本;
+  stop
+endif
+|資料庫|
+:保存待審版本;
+|平台整合端|
+:驗證管理員權限後讀取待審版本;
+if (驗證及讀取\n成功？) then (是)
+else (否)
+  |管理端|
+  :顯示權限或讀取問題;
+  stop
+endif
+|管理端|
+:核對來源、日期、報價及窗口;
+|平台整合端|
+:收到審核決定，\n核對權限及版本仍為待審;
+if (可處理\n審核？) then (是)
+else (否)
+  |管理端|
+  :顯示原因並重新載入審核資料;
+  stop
+endif
+if (審核通過？) then (是)
+else (否)
+  |資料庫|
+  :記錄退回與原因;
+  |旅行社業者端|
+  :查看原因，修正後可重新送審;
+  stop
+endif
+|資料庫|
+:同一交易寫入商品、梯次、\n報價及發布狀態;
+if (寫入成功？) then (是)
+  :完成交易，公開資料可供查詢;
+else (否)
+  :撤銷這次寫入，維持待審核;
+  |管理端|
+  :顯示發布失敗，可重試;
+  stop
+endif
+|旅客用戶端|
+:旅客開啟網站，確認自己的搜尋條件;
+|平台整合端|
+:驗證條件，查詢公開候選商品;
+if (查詢成功？) then (是)
+else (否)
+  |旅客用戶端|
+  :保留條件並顯示可重試;
+  stop
+endif
+|資料庫|
+-> Splitting control（分流／Fork）;
+fork
+  :讀取梯次與報價;
+fork again
+  :讀取業者與窗口;
+end fork {and}
+-> Synchronization（同步匯合／Join）;
+|平台整合端|
+if (兩項都\n讀取成功？) then (是)
+  :依日期等條件篩選與排序;
+else (否)
+  |旅客用戶端|
+  :保留條件並顯示可重試;
+  stop
+endif
+|旅客用戶端|
+if (找到符合\n商品？) then (是)
+  :顯示旅遊卡，查看詳情或業者窗口;
+else (否)
+  :提示查無結果，由旅客決定是否調整;
+endif
+stop
+@enduml
