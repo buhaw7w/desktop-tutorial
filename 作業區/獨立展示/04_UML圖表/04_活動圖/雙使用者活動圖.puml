@@ -1,0 +1,67 @@
+@startuml MultiUserActivity
+' 中文教學：第二個設備代表另一位旅客，不是同一人的手機與電腦同步功能。
+' 分區列出各自操作，沿用FR-01、FR-04、FR-05；不新增跨裝置接續或共同編輯。
+' 底部Join只表示這個「兩位旅客皆完成」的觀察情境結束，不是API等待另一人的回應。
+title 兩位旅客同時搜尋（情境活動圖）\n12/5｜Activity：L3 P.43；Concurrency：P.44；分區：P.45
+skinparam defaultFontName Microsoft JhengHei
+skinparam defaultFontSize 17
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam activityBackgroundColor #FFFFFF
+skinparam activityBorderColor #202020
+skinparam activityBorderThickness 2
+skinparam ArrowColor #202020
+skinparam activityBarColor #202020
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam activityDiamondBackgroundColor #FFF3CC
+skinparam activityDiamondBorderColor #B42318
+skinparam noteBackgroundColor #FFF6DF
+skinparam noteBorderColor #997C31
+start
+:觀察兩位旅客在同一平台各自操作;
+-> Splitting control（分流／Fork）;
+fork
+  partition "旅客A｜手機瀏覽器" {
+    :觸控開啟網站\n使用自己的搜尋工作階段A;
+    :點選對話框，輸入\n「日本泡溫泉，便宜一點」;
+    :補齊日期與天數\n觸控確認搜尋;
+    :平台驗證A的條件\n查詢已發布商品;
+    if (A的查詢\n成功？) then (是)
+      if (A有符合\n商品？) then (是)
+        :依A的條件排序\n只在A的手機顯示商品卡;
+      else (否)
+        :A看見查無結果\n可修改自己的條件;
+      endif
+    else (否)
+      :保留A的輸入\n顯示錯誤與重試按鈕;
+    endif
+    :A完成本次搜尋操作;
+  }
+fork again
+  partition "旅客B｜電腦瀏覽器" {
+    :以滑鼠開啟網站\n使用自己的搜尋工作階段B;
+    :點選對話框，以鍵盤輸入\n「韓國五天，三萬元內」;
+    :補齊出發日期\n點選確認搜尋;
+    :平台驗證B的條件\n查詢已發布商品;
+    if (B的查詢\n成功？) then (是)
+      if (B有符合\n商品？) then (是)
+        :依B的條件排序\n只在B的電腦顯示商品卡;
+      else (否)
+        :B看見查無結果\n可修改自己的條件;
+      endif
+    else (否)
+      :保留B的輸入\n顯示錯誤與重試按鈕;
+    endif
+    :B完成本次搜尋操作;
+  }
+end fork {and}
+-> Synchronization（本情境的完成匯合）;
+:兩位旅客皆已完成，結束本次觀察;
+note right
+  A、B是兩位不同使用者；各自回應，不需互相等待。
+  共用已發布商品目錄，不共用搜尋輸入、結果與個人設定。
+  此Join只收束兩人操作的展示情境，不是平台請求的同步門檻。
+end note
+stop
+@enduml

@@ -13,14 +13,14 @@
 <body>
   <main class="sequence-main">
     <a class="back-link" href="../../01_展示網頁/index.html">← 返回展示網頁</a>
-    <h1>MVC 循序圖</h1>
+    <h1>MVC 循序圖（11/21，3.5.5）</h1><p class="small muted">講義：L3 P.38～39、L13 P.18～19。對應既有FR-06商品詳情與日期報價。</p>
     <p class="muted">例子：旅客把出發日改成 12/24，畫面更新為該日期的價格。</p>
     <div class="mvc-roles">
       <div><strong>View｜畫面</strong><p>ProductDetailView 接收選單操作，顯示日期與報價。</p></div>
       <div><strong>Controller｜控制</strong><p>ProductDetailController 取得所選索引，請商品找梯次。</p></div>
       <div><strong>Model｜資料</strong><p>TravelProduct、Departure、PriceQuote 保存商品、日期與價格。</p></div>
     </div>
-    <div class="sequence-diagram"><img src="MvcSequence.svg" alt="旅客選日期，介面通知控制器；控制器讀取選項並向商品取得梯次，再交給介面顯示同一梯次的日期、價格與費用。"></div>
+    <p>由左至右是Actor、Boundary、Control、Entity。直線是生命線；細長矩形是執行區段；實線訊息表示呼叫，虛線表示返回。*表示可反覆操作，[product已載入]是條件。開始時物件已存在，本例沒有建立或銷毀物件。</p><div class="sequence-diagram"><img src="MvcSequence.svg" alt="旅客選日期，介面通知控制器；控制器讀取選項並向商品取得梯次，再交給介面顯示同一梯次的日期、價格與費用。"></div>
     <section class="sequence-example">
       <h2>上台可以這樣說</h2>
       <p>「旅客選日期後，View 把操作交給 Controller；Controller 向 Model 取得該梯次，再讓 View 顯示對應報價。」</p>

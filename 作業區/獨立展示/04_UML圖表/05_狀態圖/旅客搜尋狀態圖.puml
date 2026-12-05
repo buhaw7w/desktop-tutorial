@@ -1,0 +1,51 @@
+@startuml TravelerSearchState
+' 中文教學：這是「一次對話搜尋功能」的系統狀態，不是旅客帳號的狀態，也不新增SearchSession類別。
+' 對應FR-01、FR-02、FR-04、FR-05；旅客操作是事件，系統回應是轉換動作。
+' 失敗時保留輸入、條件及失敗階段，重試只回到該階段，不自動放寬旅客要求。
+title 旅客端狀態圖：一次對話找行程\n12/5 StateChart Diagram｜L13 P.31～32｜FR-01、02、04、05
+top to bottom direction
+skinparam defaultFontName Microsoft JhengHei
+skinparam defaultFontSize 17
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam stateBackgroundColor #FFFFFF
+skinparam stateBorderColor #202020
+skinparam stateFontColor #111111
+skinparam ArrowColor #202020
+skinparam ArrowFontColor #B42318
+skinparam ArrowFontSize 16
+skinparam roundcorner 18
+hide empty description
+state "等待輸入" as Idle
+Idle : do / 顯示對話框與輸入範例
+state "整理需求" as Parsing
+Parsing : entry / 保留原始輸入
+Parsing : do / 請AI整理日期、地點、天數與預算
+state "確認條件" as Confirming
+Confirming : do / 顯示條件摘要，追問缺少的資料
+Confirming : 確認搜尋 [條件不完整或無效] / 提示修正並保留條件
+state "搜尋中" as Searching
+Searching : do / 依已確認條件查詢已發布商品
+state "顯示結果" as Results
+Results : do / 顯示排序後的旅遊商品卡
+Results : 點選商品卡 / 開啟詳情並保留搜尋結果
+state "查無結果" as Empty
+Empty : do / 顯示零筆，詢問是否調整條件
+state "服務失敗" as Error
+Error : entry / 保留輸入、條件及失敗階段
+Error : do / 顯示原因與重試入口
+
+[*] --> Idle
+Idle --> Parsing : //旅客送出需求// [非空白]\n/ 讀取文字或語音轉成的文字
+Parsing --> Confirming : //整理完成//\n/ 顯示摘要與待補項目
+Confirming --> Parsing : //旅客補充或修改需求//\n/ 更新輸入
+Confirming --> Searching : //旅客確認搜尋// [條件完整且有效]\n/ 提交已確認條件
+Searching --> Results : //查詢完成// [商品數量 > 0]\n/ 依偏好排序，預設價格由低至高
+Searching --> Empty : //查詢完成// [商品數量 = 0]\n/ 不自動改日期、預算或目的地
+Results --> Parsing : //旅客修改條件//\n/ 保留未修改的條件
+Empty --> Parsing : //旅客同意調整並輸入新條件//\n/ 保留未修改的條件
+Parsing --> Error : //AI整理失敗//\n/ 記錄失敗階段為整理需求
+Searching --> Error : //商品查詢失敗//\n/ 記錄失敗階段為查詢商品
+Error --> Parsing : //旅客重試// [整理需求失敗]\n/ 重新整理原輸入
+Error --> Searching : //旅客重試// [查詢商品失敗]\n/ 重送原本已確認條件
+@enduml

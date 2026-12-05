@@ -1,0 +1,38 @@
+@startuml TravelProductState
+' 中文教學：只追蹤既有企畫的一份TravelProduct送審版本，不新增商品功能。
+' 四種狀態均來自FR-14～FR-16；發布失敗留在待審核，只有資料全數寫入成功才公開。
+' 箭頭為事件 [條件] / 動作；do / 為停留在狀態內的活動。
+title 旅遊商品狀態圖（TravelProduct）\n12/5 StateChart Diagram｜L13 P.31～32
+top to bottom direction
+skinparam defaultFontName Microsoft JhengHei
+skinparam defaultFontSize 17
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam stateBackgroundColor #FFFFFF
+skinparam stateBorderColor #202020
+skinparam stateFontColor #111111
+skinparam stateAttributeFontColor #111111
+skinparam ArrowColor #202020
+skinparam ArrowFontColor #B42318
+skinparam ArrowFontSize 16
+skinparam roundcorner 18
+hide empty description
+state "草稿" as Draft
+Draft : do / 編輯商品、梯次、報價與窗口
+state "待審核" as Pending
+Pending : entry / 加入待審清單
+Pending : do / 顯示審核進度
+Pending : 管理員核准 [資料合格] / 執行發布寫入
+state "退回修改" as Returned
+Returned : do / 顯示退回原因
+state "已發布" as Published
+Published : do / 提供商品搜尋與詳情查閱
+
+[*] --> Draft : / 建立商品草稿
+Draft --> Draft : //業者送審// [資料不完整或無效]\n/ 提示修正，保留草稿
+Draft --> Pending : //業者送審// [資料完整且有效]\n/ 儲存送審版本
+Pending --> Returned : //管理員退回//\n/ 記錄原因並通知業者
+Returned --> Draft : //業者開始修改//\n/ 載入原資料與退回原因
+Pending --> Published : //發布完成// [管理員核准且寫入成功]\n/ 公開商品
+Pending --> Pending : //發布失敗//\n/ 回復資料，提示重試
+@enduml

@@ -1,0 +1,36 @@
+@startuml ProductQueryConcurrency
+' 中文教學：兩條粗線分別是Fork分流和Join同步，並非條件判斷菱形。
+' 兩個讀取工作都要回報結果（成功或失敗），匯合後才檢查是否能顯示商品。
+title 商品查詢活動圖：分流與同步\n12/5 Concurrency｜L3 P.44；補充 L13 P.63
+skinparam defaultFontName Microsoft JhengHei
+skinparam defaultFontSize 17
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam activityBackgroundColor #FFFFFF
+skinparam activityBorderColor #202020
+skinparam activityFontColor #111111
+skinparam ArrowColor #202020
+skinparam ArrowFontColor #B42318
+skinparam activityBarColor #202020
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam activityDiamondBackgroundColor #FFF3CC
+skinparam activityDiamondBorderColor #B42318
+skinparam activityBorderThickness 2
+start
+:取得已發布的候選商品編號;
+-> Splitting control（分流／Fork）;
+fork
+  :讀取出發梯次與報價\n回報讀取結果;
+fork again
+  :讀取業者名稱與聯絡窗口\n回報讀取結果;
+end fork {and}
+-> Synchronization（同步匯合／Join）;
+:兩個工作都完成後，檢查讀取結果;
+if (兩項資料\n皆成功？) then (是)
+  :依條件篩選排序\n顯示商品卡;
+else (否)
+  :保留搜尋條件\n顯示失敗並提供重試;
+endif
+stop
+@enduml

@@ -1,45 +1,62 @@
 @startuml MvcSequence
-' 中文說明：對照 app.js 和 models.js 的真實日期切換流程；進入時商品已找到。
-' 邊界、控制、資料依老師順序排列；沒有畫成未實作的資料庫或外部 AI。
-title 切換出發日期與報價（MVC 循序圖）
+' 中文教學：以企畫FR-06切換出發日期看報價為例，對照既有app.js及models.js。
+' Actor、Boundary、Control、Entity按講義L13 P.18～19排列；生命線與執行區段明確標出。
+' 本例開始時物件已存在；沒有建立或銷毀物件的動作，因此不硬加new/delete。
+title 切換出發日期與報價（MVC循序圖）\n11/21 3.5.5｜L3 P.38～39、L13 P.19｜企畫FR-06
 skinparam defaultFontName Microsoft JhengHei
-skinparam defaultFontSize 14
+skinparam defaultFontSize 16
 skinparam shadowing false
-skinparam backgroundColor #FBF7F1
-skinparam sequenceArrowColor #315F51
-skinparam sequenceLifeLineBorderColor #315F51
+skinparam backgroundColor #FFFFFF
+skinparam sequenceArrowColor #202020
+skinparam sequenceLifeLineBorderColor #666666
 skinparam sequenceParticipantBackgroundColor #FFFFFF
-skinparam sequenceParticipantBorderColor #315F51
-skinparam noteBackgroundColor #FFF0E9
-skinparam noteBorderColor #C85638
+skinparam sequenceParticipantBorderColor #202020
+skinparam sequenceParticipantFontColor #111111
+skinparam sequenceActivationBackgroundColor #F5F5F5
+skinparam sequenceActivationBorderColor #202020
+skinparam noteBackgroundColor #FFF6DF
+skinparam noteBorderColor #997C31
 hide footbox
 autonumber
 actor "旅客" as Traveler
-boundary "view :\nProductDetailView\n介面 View" as View
-control "controller :\nProductDetailController\n控制 Controller" as Controller
-entity "product :\nTravelProduct\n資料 Model" as Product
-entity "departure :\nDeparture" as Departure
-entity "quote :\nPriceQuote" as Quote
-
-note over View, Product
-  開始條件：已開啟 TOUR-001 詳情，預設第一個梯次。
-  Model 目前在瀏覽器記憶體；尚未連資料庫。
+boundary "view : ProductDetailView\nView／Boundary（介面）" as View
+control "controller : ProductDetailController\nController／Control（控制）" as Controller
+entity "product : TravelProduct\nModel／Entity（商品）" as Product
+entity "departure : Departure\nModel／Entity（梯次）" as Departure
+entity "quote : PriceQuote\nModel／Entity（報價）" as Quote
+note over View, Quote
+  開始條件：已開啟TOUR-001詳情；這些物件已建立，報價已由業者提供。
+  本例Model資料位於瀏覽器記憶體，尚未接實際資料庫。
 end note
-Traveler -> View : 選 12/24，觸發 change
-View -> Controller : 已綁定的事件呼叫 updateQuote()
-Controller -> View : 讀取 selectedIndex
-View --> Controller : 1（第二個選項）
-Controller -> Product : quoteAt(1)
-Product --> Controller : 第二個 Departure 物件
+loop 每次旅客切換出發日期
+Traveler -> View : 選12/24，觸發change
+activate View
+View -> Controller : ~* updateQuote()
+activate Controller
+Controller -> View : 讀取selectedIndex
+activate View
+View --> Controller : 1（第二個日期）
+deactivate View
+Controller -> Product : [product已載入] quoteAt(1)
+activate Product
+Product --> Controller : 第二個Departure物件
+deactivate Product
 Controller -> View : showQuote(departure)
+activate View
 View -> Departure : 讀取日期、priceLabel、feeText
-Departure -> Quote : 讀取 label 與 feeText
+activate Departure
+Departure -> Quote : 讀取label與feeText
+activate Quote
 Quote --> Departure : NT$29,100、費用說明
-Departure --> View : 日期、價格文字、費用說明
-View -> View : 更新價格、出回程與費用欄位
-View --> Traveler : 顯示 12/24–12/28、NT$29,100
-note over View, Controller
-  再選另一日期，就重複這段流程。
-  這是讀取既有報價，不是 AI 產生價格。
-end note
+deactivate Quote
+Departure --> View : 日期、價格、費用
+deactivate Departure
+View -> View : 更新日期、價格與費用欄位
+View --> Controller : 返回
+deactivate View
+Controller --> View : 返回
+deactivate Controller
+View --> Traveler : 顯示12/24～12/28與NT$29,100
+deactivate View
+end
 @enduml

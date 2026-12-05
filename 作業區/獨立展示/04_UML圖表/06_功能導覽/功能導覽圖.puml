@@ -1,0 +1,58 @@
+@startuml NavigationPath
+' 中文教學：依老師L13 P.35～36，用畫面名稱及條列操作畫出樹狀功能選項。
+' 所有節點來自現有FR-01～FR-19；帳號角色由後端驗證，不由選單自行授權。
+title 旅遊平台功能導覽圖（Navigation Path）\n12/5｜L13 P.35～36｜既有企畫的畫面與功能區
+top to bottom direction
+skinparam defaultFontName Microsoft JhengHei
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam stateBackgroundColor #FFFFFF
+skinparam stateBorderColor #202020
+skinparam stateFontColor #111111
+skinparam stateAttributeFontColor #111111
+skinparam ArrowColor #202020
+skinparam ArrowFontColor #B42318
+skinparam roundcorner 16
+hide empty description
+
+state "首頁" as Home
+Home : • 對話／語音／標籤輸入需求
+Home : • 修改條件、篩選排序、瀏覽商品卡
+Home : • 比較商品、查看旅遊靈感與影片
+
+state "商品詳情" as Detail
+Detail : • 查看行程、航班、飯店、餐點與費用
+Detail : • 切換出發日期及對應報價
+state "業者窗口" as Contact
+Contact : • 開啟業者商品網站或LINE
+Contact : • 無官網業者由平台詳情頁提供窗口
+
+state "帳號入口" as Account
+Account : • Email註冊驗證、登入／登出
+Account : • 忘記密碼與重設
+
+state "旅客：收藏與追蹤" as Member
+Member : • 查看／取消收藏、查價格紀錄
+Member : • 設定降價／出清提醒、閱讀網站通知
+
+state "旅行社：商品管理" as Agency
+Agency : • 建立／修改自己的商品草稿
+Agency : • 送審、看退回原因、修正再送
+
+state "管理員：後台" as Admin
+Admin : • 查看管理總覽與待審商品
+Admin : • 核准發布或附原因退回
+
+state "設定" as Settings
+Settings : • 色調、常用出發地、商品類型
+Settings : • 排序、通知偏好、恢復預設
+
+Home --> Detail : 點商品卡
+Detail --> Contact : 聯絡旅行社
+Home --> Account : 帳號功能
+Account --> Member : [旅客登入]
+Account --> Agency : [業者權限通過]
+Account --> Admin : [管理員權限通過]
+Home --> Settings : 點設定
+@enduml

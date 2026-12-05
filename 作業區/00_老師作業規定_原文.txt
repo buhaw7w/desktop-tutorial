@@ -115,7 +115,7 @@ Requirements Analysis Document Template
 				給一個Qualification的範例 L3_p25 L3_p26 
  
 ---------------------------------------------------
-11/28 
+11/21 
 	3.5.5 Dynamic models 
 		L3_p38 L3_p39 L13_p19 
 		Sequence diagrams 
@@ -128,7 +128,7 @@ Requirements Analysis Document Template
 		Actor 	View(介面) 	Control(計算) Model(資料庫) 
  
 --------------------------------------------------- 
-11/28 
+12/5 
 		Activity Diagrams L3P43 
 			depict the workflow in a system 
 		必須包括 Concurrency 設計 L3P44 L3P45 

@@ -24,6 +24,9 @@ table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}th,t
 .story-gallery{margin:20px 0;padding:0 14px}.story-gallery>summary{padding:16px 0;font-weight:700}.story-gallery figure{margin:24px 0}.story-gallery img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;border:1px solid #dce4dd;border-radius:10px;background:#f7f8f5}.story-gallery figcaption p,.story-gallery>p{font-size:14px}.story-gallery h3{font-size:17px}
 .scenario-story{padding-left:26px;font-size:15px}.scenario-story li{padding:7px 0 10px 4px;line-height:1.8}.scenario-story li>strong{display:block;color:#33644f;font-size:14px}.scenario-error{font-size:13px;color:#65746d;padding:12px 0}
 .teacher-requirement{background:#eef3ed;border-left:3px solid #46735b;padding:12px 14px;font-size:14px;line-height:1.8}
+
+/* 中文教學：UML用獨立圖區，不把長圖壓到固定高度；點圖可開原尺寸。 */
+.uml-figure{margin:22px 0}.uml-figure img,.story-gallery .uml-figure img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;border:1px solid #dce4dd;border-radius:8px;background:#fff}.uml-figure figcaption{font-size:13px;color:#65746d;margin-top:8px}.teacher-quote{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13px;line-height:1.8;tab-size:2}#section-7{border-top:1px solid #dce4dd;margin-top:28px;padding-top:12px}
 </style></head><body><main><h1>每週作業題目與答案</h1><p class="intro">AI 對話媒合旅行社商品；無官網業者也能上架。</p>
 <p class="footnote"><strong>作業核對原則：</strong>11/21起依老師原題與講義頁碼逐項核對；已對應項目附例子與圖，未完成或不適用者說明原因，不為湊項目虛構類別、功能或成果。</p>
 <details id="section-1"><summary><span class="date">9/19</span><span class="title">分組</span><span class="arrow" aria-hidden="true">⌄</span></summary><div class="answers"><table><thead><tr><th scope="col">老師題目</th><th scope="col">我們的答案</th></tr></thead><tbody><tr><th scope="row">分組名單</th><td>陳威任 4144W006、陳宏傑 4144W007、賴叔佑 4144W009、李慶寶 4144W010、劉宥伸 4144W013、林柏諭 4144W014。</td></tr>
@@ -222,59 +225,25 @@ table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}th,t
 <tr><th scope="row">Qualification：用key找資料</th><td>先選旅行社，再用productId查它的商品集合，得到0或1筆。例：Agency A001以T001找到日本五天；找不到就回傳空值，不能取其他業者的商品代替。</td></tr>
 </tbody></table>
 <a href="獨立展示/04_UML圖表/02_商品類別/SearchClasses.svg" target="_blank" rel="noopener"><img src="獨立展示/04_UML圖表/02_商品類別/SearchClasses.svg" alt="搜尋類別的責任、繼承、擁有及限定鍵設計" loading="lazy"></a><p class="footnote">限定鍵已畫在旅行社端的小方框 productId : String；商品端的0..1表示指定編號最多找到一件。例：先選A001，再用T001找商品。搜尋方法仍是設計，不等於已實作程式。</p><p><a href="獨立展示/04_UML圖表/02_商品類別/搜尋類別設計.puml">可編輯UML原稿</a> · <a href="獨立展示/04_UML圖表/02_商品類別/objects.html">既有商品物件與程式範例</a></p></details>
-</div></details>
-<details id="section-7"><summary><span class="date">11/28</span><span class="title">動態模型</span><span class="arrow" aria-hidden="true">⌄</span></summary><div class="answers"><details class="story-gallery"><summary>老師原題與講義頁碼</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13px;line-height:1.8;tab-size:2">11/28 
-	3.5.5 Dynamic models 
-		L3_p38 L3_p39 L13_p19 
-		Sequence diagrams 
-		MVC  物件建議分成三種: 
-			Model, View, Controller (MVC) 
-				Model   &lt;-&gt; 資料(資料庫) Entity Object 
-				View  &lt;-&gt; 使用者視窗介面 Boundary Object 
-				Controller  &lt;-&gt; 系統的計算 Control Object 
-		Sequence diagrams 必須包括三種 MVC 物件, 依照順序為:
-		Actor 	View(介面) 	Control(計算) Model(資料庫) 
- 
---------------------------------------------------- 
-11/28 
-		Activity Diagrams L3P43 
-			depict the workflow in a system 
-		必須包括 Concurrency 設計 L3P44 L3P45 
----------------------------------------------------</pre></details><p class="footnote"><strong>目前狀態：</strong>已有商品MVC循序圖及全系統活動圖（含並行設計）。完整AI搜尋／資料庫循序圖仍待補；圖表說明流程設計，不代表完整平台已實作。</p>
-<table><thead><tr><th scope="col">老師題目</th><th scope="col">我們的答案</th></tr></thead><tbody><tr><th scope="row">3.5.5 Sequence diagrams：MVC 循序圖</th><td><a href="獨立展示/04_UML圖表/03_MVC循序/sequence.html">換日期看報價</a>：旅客 → ProductDetailView → ProductDetailController → TravelProduct → 顯示該梯次日期與價格。例：選 12/24，顯示 NT$29,100（虛構資料）；對話搜尋的循序圖仍待補。</td></tr>
-<tr><th scope="row">MVC 三種物件</th><td>本例 View 接收選單操作與顯示結果；Controller 取得選項並找梯次；Model 保存商品、梯次及報價。目前資料位於瀏覽器記憶體，尚未接資料庫。</td></tr>
-<tr><th scope="row">Activity Diagrams：活動圖</th><td>使用PlantUML繪製全系統操作：旅客搜尋／帳號／設定、旅行社草稿與送審、管理員審核與發布。圖內含條件判斷、錯誤處理、並行讀取及返回入口。</td></tr>
-<tr><th scope="row">Concurrency：並行設計</th><td>取得候選商品 ID 後，並行讀取梯次報價與業者資訊，再匯合、篩選並組卡片。例：同批 T001 同時讀 D001 報價及 A001 窗口資料。</td></tr></tbody></table><details class="story-gallery" id="product-mvc-sequence"><summary>3.5.5 商品MVC循序圖（換日期看報價）</summary>
-<figure><a href="獨立展示/04_UML圖表/03_MVC循序/ProductMvcSequence.svg" target="_blank" rel="noopener"><img src="獨立展示/04_UML圖表/03_MVC循序/ProductMvcSequence.svg" alt="商品MVC循序圖：旅客選日期，View通知Controller，Controller向Model取得梯次及報價，再更新畫面" loading="lazy"></a></figure>
-<p><strong>程式對應：</strong>View是ProductDetailView；Controller是ProductDetailController；Model是TravelProduct、Departure與PriceQuote。目前資料存在瀏覽器記憶體，尚未串接資料庫與外部AI。</p>
-<p><strong>上台說法：</strong>「畫面接收操作，控制器協調流程，資料物件提供該日期的報價，最後由畫面顯示結果。」</p>
-<p><a href="獨立展示/04_UML圖表/03_MVC循序/商品MVC循序圖.puml">可編輯PlantUML原稿</a> · <a href="獨立展示/04_UML圖表/03_MVC循序/sequence.html">完整程式對照</a></p>
-</details>
-<details class="story-gallery" id="system-activity"><summary>全系統活動圖（旅客／旅行社／管理員）</summary>
-<p><strong>老師原題位置：</strong>11/28，Activity Diagrams（L3 P.43）；必須包括Concurrency並行設計（L3 P.44～45）。<a href="00_老師作業規定_原文.txt">查看老師原文</a></p>
-<p>工具：PlantUML。這是未來平台的操作總覽，與11/14情境及11/21使用案例銜接；不代表完整AI、帳號或後端已完成。</p>
-<figure><a href="獨立展示/04_UML圖表/04_活動圖/SystemActivity.svg" target="_blank" rel="noopener"><img src="獨立展示/04_UML圖表/04_活動圖/SystemActivity.svg" alt="全系統活動圖：旅客搜尋、帳號與設定；旅行社建立商品並送審；管理員審核發布；搜尋含並行讀取及失敗分支" loading="lazy"></a><figcaption>全系統操作總覽，點圖可開啟大圖。</figcaption></figure>
-<table><thead><tr><th scope="col">操作範圍</th><th scope="col">對應功能</th></tr></thead><tbody>
-<tr><th scope="row">旅客找商品</th><td>文字／語音、標籤、修改條件、篩選排序、商品卡、詳情、比較與靈感建議。</td></tr>
-<tr><th scope="row">旅客帳號與設定</th><td>Email註冊驗證、登入登出、忘記密碼、收藏追蹤、價格紀錄、降價／出清通知及個人設定。</td></tr>
-<tr><th scope="row">旅行社</th><td>驗證權限 → 建立／修改自己的商品草稿 → 檢查資料 → 送審 → 查看結果與修正。</td></tr>
-<tr><th scope="row">管理員</th><td>驗證權限 → 查看總覽 → 審核商品 → 通過發布／附原因退回。</td></tr>
-</tbody></table>
-<p><strong>看圖方式：</strong>圓角框是操作，菱形是條件判斷；兩條粗橫線之間的「梯次報價」和「業者資訊」同時讀取，兩項都完成後才繼續，對應Concurrency。選擇入口不會取得權限；業者與管理員仍由後端檢查。</p>
-<p><strong>上台說法：</strong>「這張活動圖呈現三種角色如何操作平台，以及查詢資料時的並行處理。業者送審、管理員發布成功後，旅客才能搜尋到商品。」</p>
-<p><a href="獨立展示/04_UML圖表/04_活動圖/全系統活動圖.puml">可編輯PlantUML原稿</a> · <a href="獨立展示/04_UML圖表/04_活動圖/SystemActivity.svg" target="_blank" rel="noopener">開啟完整大圖</a></p>
-</details>
-</div></details>
-<details id="section-8"><summary><span class="date">12/5</span><span class="title">狀態圖與功能導覽</span><span class="arrow" aria-hidden="true">⌄</span></summary><div class="answers"><details class="story-gallery"><summary>老師原題與講義頁碼</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13px;line-height:1.8;tab-size:2">12/5 
-StateChart Diagram 
-			relates events and states for one class/system 
-		L13P32 
-------------------------------
-12/5 
-Navigation Path 	L13P36 
-樹狀結構 =&gt; 代表系統功能選項.</pre></details><p class="footnote"><strong>目前狀態：</strong>目前已有狀態轉換與導覽路徑的文字例子；StateChart與樹狀Navigation Path尚未繪圖，仍待補，並非不適用。</p>
-<table><thead><tr><th scope="col">老師題目</th><th scope="col">我們的答案</th></tr></thead><tbody><tr><th scope="row">StateChart Diagram：單一類別狀態</th><td>以商品草稿為例：草稿 → 送審 → 已發布；審核退回 → 修正草稿 → 再送審。業者送審，管理員核准或退回。</td></tr>
-<tr><th scope="row">Navigation Path：樹狀功能選項</th><td>首頁 → 對話搜尋 → 商品詳情 → 聯絡業者；首頁／詳情 → 設定；旅客帳號 → 收藏；業者帳號 → 商品草稿／送審；管理員 → 審核。例：業者從登入入口進入自己的商品管理。</td></tr></tbody></table></div></details>
+<section id="section-7"><h3>3.5.5 MVC循序圖（11/21）</h3><details class="story-gallery"><summary>老師題目與講義頁碼</summary><pre class="teacher-quote">11/21
+3.5.5 Dynamic models
+L3_p38 L3_p39 L13_p19
+Sequence diagrams
+MVC 物件：Model／Entity、View／Boundary、Controller／Control
+依照順序：Actor → View（介面）→ Control（計算）→ Model（資料庫）</pre></details><table><thead><tr><th scope="col">老師題目／對照</th><th scope="col">我們的答案</th></tr></thead><tbody><tr><th scope="row">3.5.5 MVC循序圖</th><td>採既有FR-06「換出發日期看報價」：旅客選12/24，系統顯示該梯次日期、NT$29,100與費用說明（示範資料）。</td></tr><tr><th scope="row">Actor → Boundary → Control → Entity</th><td>旅客 → ProductDetailView → ProductDetailController → TravelProduct、Departure、PriceQuote。View接收與顯示；Controller協調；Model提供資料。</td></tr><tr><th scope="row">L3 P.38～39；L13 P.18～19</th><td>以生命線、執行長條及訊息箭頭表達呼叫；虛線返回資料。*表示反覆切換日期，[product已載入]是呼叫條件。本例物件於開始前已存在，沒有建立或銷毀，不硬加new／delete。</td></tr></tbody></table><figure class="uml-figure"><a href="獨立展示/04_UML圖表/03_MVC循序/MvcSequence.svg" target="_blank" rel="noopener"><img src="獨立展示/04_UML圖表/03_MVC循序/MvcSequence.svg" alt="MVC循序圖：旅客、介面、控制器與資料物件" loading="lazy"></a><figcaption>L3 P.38～39；L13 P.18～19。 點圖開啟大圖。</figcaption></figure><p><a href="獨立展示/04_UML圖表/03_MVC循序/MVC循序圖.puml">可編輯圖稿（.puml）</a></p><p><a href="獨立展示/04_UML圖表/03_MVC循序/sequence.html">程式對照與日期操作</a></p><p class="footnote">Model資料位於瀏覽器記憶體，尚未接資料庫與外部AI。本圖對應FR-06，不當作完整AI搜尋循序圖。</p></section></div></details>
+<details id="section-8"><summary><span class="date">12/5</span><span class="title">活動圖、狀態圖與功能導覽</span><span class="arrow" aria-hidden="true">⌄</span></summary><div class="answers"><details class="story-gallery"><summary>老師題目與講義頁碼</summary><pre class="teacher-quote">12/5
+Activity Diagrams L3P43
+depict the workflow in a system
+必須包括 Concurrency 設計 L3P44 L3P45
+---------------------------------------------------
+12/5
+StateChart Diagram
+relates events and states for one class/system
+L13P32
+---------------------------------------------------
+12/5
+Navigation Path L13P36
+樹狀結構 =&gt; 代表系統功能選項</pre></details><table><thead><tr><th scope="col">老師題目／對照</th><th scope="col">我們的答案</th></tr></thead><tbody><tr><th scope="row">活動圖｜L3 P.43～45</th><td>全系統操作總覽另附兩位旅客示例。判斷用真正四角菱形與分支標籤；Fork分流與Join同步用兩條粗線。</td></tr><tr><th scope="row">狀態圖｜L13 P.31～32</th><td>分兩張：TravelProduct商品上架版本，以及一次旅客搜尋功能。箭頭寫「事件 [條件] / 動作」，狀態框寫do /活動。</td></tr><tr><th scope="row">功能導覽｜L13 P.35～36</th><td>依畫面／功能區畫樹狀選項，框內列可做的操作；旅行社及管理員分支須通過後端權限驗證。</td></tr></tbody></table><p class="footnote">以下為企畫的UML設計，以PlantUML繪圖；不代表完整平台已實作。</p><h3>1. 活動圖：判斷、分流與同步</h3><p>取得已發布候選商品後，同時讀取「梯次與報價」及「業者與窗口」。第一條粗線是Splitting control／Fork；第二條是Synchronization／Join。兩項都回報完成後，才判斷是否成功；失敗保留條件並提供重試，查無商品則另行提示。</p><figure class="uml-figure"><a href="獨立展示/04_UML圖表/04_活動圖/ProductQueryConcurrency.svg" target="_blank" rel="noopener"><img src="獨立展示/04_UML圖表/04_活動圖/ProductQueryConcurrency.svg" alt="商品查詢活動圖：四角菱形與兩條粗線" loading="lazy"></a><figcaption>判斷用菱形；並行用Fork與Join粗線。 點圖開啟大圖。</figcaption></figure><p><a href="獨立展示/04_UML圖表/04_活動圖/商品查詢並行活動圖.puml">可編輯圖稿（.puml）</a></p><details class="story-gallery" id="system-activity"><summary>全系統活動圖：旅客／旅行社／管理員</summary><p>搜尋、帳號、設定、業者草稿送審與管理員審核發布沿用原企畫。選擇入口不會授予權限；所有判斷改為四角菱形。</p><figure class="uml-figure"><a href="獨立展示/04_UML圖表/04_活動圖/SystemActivity.svg" target="_blank" rel="noopener"><img src="獨立展示/04_UML圖表/04_活動圖/SystemActivity.svg" alt="全系統活動圖：角色權限與商品流程" loading="lazy"></a><figcaption>完整總覽圖較寬，請開大圖查看。 點圖開啟大圖。</figcaption></figure><p><a href="獨立展示/04_UML圖表/04_活動圖/全系統活動圖.puml">可編輯圖稿（.puml）</a></p></details><details class="story-gallery" id="multi-user-activity"><summary>第二個設備＝另一位旅客（手機與電腦）</summary><p>旅客A用手機觸控輸入「日本泡溫泉，便宜一點」；旅客B用電腦鍵盤輸入「韓國五天，三萬元內」。兩人的條件、結果與設定各自獨立，共用已發布商品目錄。各自查詢成功便各自顯示，不等另一人。圖底的Join只表示「觀察兩人均操作完成」的情境結束，不是系統要求兩個請求互等。</p><figure class="uml-figure"><a href="獨立展示/04_UML圖表/04_活動圖/MultiUserActivity.svg" target="_blank" rel="noopener"><img src="獨立展示/04_UML圖表/04_活動圖/MultiUserActivity.svg" alt="兩位旅客使用手機與電腦獨立搜尋" loading="lazy"></a><figcaption>A與B共用商品目錄，各自保存搜尋條件與結果。 點圖開啟大圖。</figcaption></figure><p><a href="獨立展示/04_UML圖表/04_活動圖/雙使用者活動圖.puml">可編輯圖稿（.puml）</a></p></details><h3>2. 狀態圖：商品上架與旅客搜尋</h3><p>上面的TravelProduct圖是旅行社與管理員的商品上架流程；下面的旅客圖是搜尋功能的系統狀態。兩張各自追蹤一個範圍，符合老師「one class/system」的要求。</p><h4>2-1. 旅行社商品上架與管理員審核</h4><p>範圍是一份TravelProduct的送審版本（publicationStatus）。例：業者建立草稿 → 送審 → 管理員退回「請補費用說明」→ 業者開始修改回到草稿 → 補齊後再送審 → 管理員核准且商品、梯次、報價全部寫入成功 → 已發布。</p><figure class="uml-figure"><a href="獨立展示/04_UML圖表/05_狀態圖/TravelProductState.svg" target="_blank" rel="noopener"><img src="獨立展示/04_UML圖表/05_狀態圖/TravelProductState.svg" alt="旅遊商品四種狀態與事件條件動作" loading="lazy"></a><figcaption>一個TravelProduct送審版本的狀態。 點圖開啟大圖。</figcaption></figure><p><strong>符號：</strong>箭頭＝事件 [條件] / 動作；entry /＝進入狀態時執行；do /＝處於該狀態的活動（L13 P.31～32）。</p><p>資料不完整時留在草稿；發布失敗時保留待審核，提示重試。已發布仍可供旅客查詢，所以不硬加結束狀態。待審核內的「管理員核准 / 執行發布寫入」是內部事件處理；發布成功後才切換為已發布。</p><p><a href="獨立展示/04_UML圖表/05_狀態圖/旅遊商品狀態圖.puml">可編輯圖稿（.puml）</a></p><section id="traveler-state"><h4>2-2. 旅客對話找行程</h4><p>這張追蹤「一次對話找行程」的系統狀態，不是帳號狀態，也不新增類別。例：旅客輸入日本泡溫泉 → AI整理需求 → 補齊日期與天數 → 確認搜尋 → 顯示符合商品。沒有商品進入查無結果；服務失敗保留輸入與條件，按重試回到原失敗階段。</p><figure class="uml-figure"><a href="獨立展示/04_UML圖表/05_狀態圖/TravelerSearchState.svg" target="_blank" rel="noopener"><img src="獨立展示/04_UML圖表/05_狀態圖/TravelerSearchState.svg" alt="旅客搜尋狀態：等待輸入、整理需求、確認條件、搜尋中、顯示結果、查無結果與服務失敗" loading="lazy"></a><figcaption>旅客端：一次對話找行程。點圖看大圖。</figcaption></figure><p>條件未補齊不能搜尋；零筆結果與服務失敗分開處理。對應FR-01、FR-02、FR-04、FR-05。</p><p><a href="獨立展示/04_UML圖表/05_狀態圖/旅客搜尋狀態圖.puml">可編輯圖稿（.puml）</a></p></section><h3>3. 功能導覽：從首頁到各功能</h3><p>沿用講義的畫面框與操作清單，排列首頁、商品詳情、業者窗口、帳號、設定及角色後台。例：首頁 → 帳號入口 → [旅行社權限驗證通過] → 商品管理 → 儲存草稿／送審。另一條：首頁 → 商品詳情 → 業者網站或LINE窗口。</p><figure class="uml-figure"><a href="獨立展示/04_UML圖表/06_功能導覽/NavigationPath.svg" target="_blank" rel="noopener"><img src="獨立展示/04_UML圖表/06_功能導覽/NavigationPath.svg" alt="平台樹狀功能導覽與角色入口" loading="lazy"></a><figcaption>依L13 P.35～36，以功能區名稱與操作清單呈現。 點圖開啟大圖。</figcaption></figure><p><a href="獨立展示/04_UML圖表/06_功能導覽/功能導覽圖.puml">可編輯圖稿（.puml）</a></p><details class="story-gallery"><summary>圖與企畫的對應</summary><table><thead><tr><th scope="col">老師題目／對照</th><th scope="col">我們的答案</th></tr></thead><tbody><tr><th scope="row">循序圖</th><td>FR-06商品詳情與日期報價；對應現有前端類別與方法。</td></tr><tr><th scope="row">活動圖</th><td>FR-01、FR-04、FR-05的查詢與呈現；全系統總覽沿用FR-01～FR-19。第二設備代表另一位旅客，沒有增加跨裝置同步功能。</td></tr><tr><th scope="row">狀態圖</th><td>上架圖對應FR-14～FR-16；旅客搜尋圖對應FR-01、02、04、05，均沿用既有需求。</td></tr><tr><th scope="row">功能導覽</th><td>從既有需求整理功能入口，沒有另外增加交易、付款或平台自營商品。</td></tr></tbody></table><p class="footnote">講義只在本機參考。組員在11/21選定的Visual Paradigm保留；現有圖稿是PlantUML的.puml與SVG，尚無Visual Paradigm原生專案。</p></details></div></details>
 <footer>系統設計簡答；獨立展示已有商品類別圖與部分程式，完整平台及 AI 串接尚未完成。<a href="00_老師作業規定_原文.txt">老師原文</a></footer>
 </main><script>
 // 中文備註：輸入為網址片段或列印事件，輸出只改變週次的開合狀態，不讀寫商品或帳號資料。
