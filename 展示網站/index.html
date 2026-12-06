@@ -59,8 +59,9 @@ dialog{width:min(630px,calc(100% - 28px));max-height:88vh;border:1px solid var(-
 .close{display:flex;justify-content:flex-end;padding:10px 14px}.detail{padding:0 22px 22px}.detail h2{color:var(--green)}.detail label,.detail h3{margin-top:16px}.detail label{margin-bottom:6px}.detail #selected-quote{margin-top:10px}.detail .price{text-align:left}
 @media(max-width:900px) and (min-width:681px){.product-grid{grid-template-columns:1fr}}
 .account-nav{display:flex;align-items:center;gap:9px}.account-role{font-size:13px;color:var(--muted)}
-.sign-in{padding:26px;width:min(390px,calc(100% - 28px))}.sign-in h2{margin:0 0 6px;color:var(--green)}.sign-in p{margin-bottom:16px}
-.sign-in-options{display:grid;gap:9px}.sign-in-options button{text-align:left;font-size:15px}.sign-in .close{padding:14px 0 0}
+.role-settings{padding:26px;width:min(390px,calc(100% - 28px))}.role-settings h2{margin:0 0 6px;color:var(--green)}.role-settings p{margin-bottom:16px}
+.role-options{display:grid;gap:9px}.role-options button{text-align:left;font-size:15px}.role-options button[aria-pressed=true]{background:#e7efe9;border-color:#9db2a6}
+.role-options button[aria-pressed=true]::after{content:"目前";float:right;font-size:12px;color:var(--green)}.role-settings .close{padding:14px 0 0}
 .workflow-main .settings-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
 .workflow-main .settings-card h2{margin-top:0}.settings-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .form-error{background:#fff0e9;color:#8f3021;padding:9px 12px;border-radius:8px}
@@ -77,10 +78,9 @@ ul.form-error{list-style:none;margin:12px 0}ul.form-error[hidden],.form-error[hi
 <body id="top">
   <header class="site-header">
     <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">↗</span>旅伴<span class="brand-sub">旅遊搜尋平台</span></a>
-    <div class="account-nav" aria-label="身分操作">
+    <div class="account-nav">
       <span id="current-role" class="account-role" hidden></span>
-      <button id="sign-in" class="quiet-button" type="button" aria-haspopup="dialog">登入</button>
-      <button id="sign-out" class="quiet-button" type="button" hidden>登出</button>
+      <button id="open-settings" class="quiet-button" type="button" aria-haspopup="dialog">設定</button>
     </div>
   </header>
   <main id="traveler-page" class="workspace">
@@ -146,14 +146,15 @@ ul.form-error{list-style:none;margin:12px 0}ul.form-error[hidden],.form-error[hi
     <section aria-labelledby="done-title"><h2 id="done-title">已處理</h2><div id="done-list"></div></section>
   </main>
   <footer class="site-footer">商品、日期及價格為範例。</footer>
-  <dialog id="login-dialog" class="sign-in" aria-labelledby="login-title">
-    <h2 id="login-title">登入旅伴</h2>
-    <p class="muted">選擇展示身分，無需帳號密碼。</p>
-    <div class="sign-in-options">
-      <button class="quiet-button" type="button" data-login-role="agency" autofocus>旅行社人員</button>
-      <button class="quiet-button" type="button" data-login-role="admin">管理員</button>
+  <dialog id="settings-dialog" class="role-settings" aria-labelledby="settings-title">
+    <h2 id="settings-title">設定</h2>
+    <p class="muted" id="role-description">切換展示身分</p>
+    <div class="role-options" role="group" aria-labelledby="role-description">
+      <button class="quiet-button" type="button" data-demo-role="" aria-pressed="true" autofocus>旅客</button>
+      <button class="quiet-button" type="button" data-demo-role="agency" aria-pressed="false">旅行社人員</button>
+      <button class="quiet-button" type="button" data-demo-role="admin" aria-pressed="false">管理員</button>
     </div>
-    <form class="close" method="dialog"><button class="quiet-button">取消</button></form>
+    <form class="close" method="dialog"><button class="quiet-button">關閉</button></form>
   </dialog>
   <dialog id="detail" aria-labelledby="detail-title">
     <form method="dialog" class="close"><button class="quiet-button" aria-label="關閉行程詳情">關閉</button></form>
@@ -793,12 +794,13 @@ class AdminController {
   }
 }
 
-    // 中文說明：展示登入只在這個分頁選擇操作身分。商品依舊由同瀏覽器共用的本機資料保存。
+    // 中文說明：設定只切換這個分頁的展示身分。商品依舊由同瀏覽器共用的本機資料保存。
     const rolePages = new Map([
       ["agency", {page: get("agency-page"), name: "旅行社人員", create: () => new AgencyController(new AgencyView())}],
       ["admin", {page: get("admin-page"), name: "管理員", create: () => new AdminController(new AdminView())}]
     ]);
     const roleKey = "travel-companion-demo-role";
+    const roleButtons = document.querySelectorAll("[data-demo-role]");
     let currentRole = "";
 
     function changeRole(role, moveFocus = false) {
@@ -808,8 +810,7 @@ class AdminController {
       for (const page of rolePages.values()) page.page.hidden = page !== selected;
       get("current-role").textContent = selected?.name ?? "";
       get("current-role").hidden = !selected;
-      get("sign-in").hidden = Boolean(selected);
-      get("sign-out").hidden = !selected;
+      roleButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.demoRole === currentRole)));
       document.title = selected ? `${selected.name}｜旅伴（展示）` : "旅伴｜找旅遊行程";
       if (selected) {
         if (!selected.controller) {
@@ -821,7 +822,7 @@ class AdminController {
       }
       if (moveFocus) {
         window.scrollTo(0, 0);
-        (selected?.page.querySelector("h1") ?? get("sign-in")).focus({preventScroll:true});
+        (selected?.page.querySelector("h1") ?? get("open-settings")).focus({preventScroll:true});
       }
     }
 
@@ -839,11 +840,13 @@ class AdminController {
       changeRole(role, true);
     }
 
-    get("sign-in").addEventListener("click", () => get("login-dialog").showModal());
-    get("sign-out").addEventListener("click", () => setDemoRole(""));
-    document.querySelectorAll("[data-login-role]").forEach(button => button.addEventListener("click", () => {
-      get("login-dialog").close();
-      setDemoRole(button.dataset.loginRole);
+    get("open-settings").addEventListener("click", () => {
+      get("settings-dialog").showModal();
+      Array.from(roleButtons).find(button => button.dataset.demoRole === currentRole)?.focus();
+    });
+    roleButtons.forEach(button => button.addEventListener("click", () => {
+      get("settings-dialog").close();
+      setDemoRole(button.dataset.demoRole);
     }));
     window.addEventListener("storage", event => {
       if (currentRole === "agency" && (event.key === SubmissionStore.key || event.key === null)) refreshRole();
