@@ -55,6 +55,7 @@ textarea{min-height:62px;display:block;padding:9px 12px;font-size:14px}
 .controls select,dialog select{border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink);padding:7px 9px;font-size:13px}
 .result-caption{font-size:13px}.result-caption p{margin:0}.reset{background:none;border:0;text-decoration:underline;color:var(--green);padding:0}
 .card-link{border:0}.empty{border:1px solid var(--line);border-radius:14px;padding:18px;background:white}
+.highlight.published{background:#e7efe9;color:#275747}
 dialog{width:min(630px,calc(100% - 28px));max-height:88vh;border:1px solid var(--line);border-radius:18px;padding:0;color:var(--ink);background:#fffdf8}dialog::backdrop{background:#14251db3}
 .close{display:flex;justify-content:flex-end;padding:10px 14px}.detail{padding:0 22px 22px}.detail h2{color:var(--green)}.detail label,.detail h3{margin-top:16px}.detail label{margin-bottom:6px}.detail #selected-quote{margin-top:10px}.detail .price{text-align:left}
 @media(max-width:900px) and (min-width:681px){.product-grid{grid-template-columns:1fr}}
@@ -353,17 +354,16 @@ function coverMarkup(product) {
   </script>
   <script>
     const get = id => document.getElementById(id);
-    const dates = [...new Set(exampleProducts.flatMap(product => product.departures.map(quote => quote.date)))].sort();
     const places = [...new Set(exampleProducts.flatMap(product => [product.country, product.destination]).filter(Boolean))];
     const themes = ["溫泉", "親子", "滑雪", "雪景", "美食", "古蹟", "極光", "寵物", "購物", "沙漠"];
     const digits = "零一二三四五六七八九";
     let category = "tour";
     let filters = {};
     let hasConversation = false;
+    let catalogProducts = [];
+    let dates = [];
     let matches = [];
     let shown = 0;
-
-    for (const day of dates) get("date").add(new Option(day.replaceAll("-", "/") + " 出發", day));
 
     function parseQuery(value) {
       const text = value.normalize("NFKC").replaceAll("台", "臺").replace(/(?<=\d),(?=\d{3}(?:\D|$))/g, "");
@@ -392,7 +392,7 @@ function coverMarkup(product) {
       const {date, days, flexible, budget, destinations = [], interests = [], airport, keyword} = filters;
       const departure = get("date").value || date;
       const sort = get("sort").value;
-      return exampleProducts.flatMap(product => {
+      return catalogProducts.flatMap(product => {
         const description = [product.title, product.highlight, product.destination, ...product.itinerary].join(" ");
         if (product.category !== category ||
             destinations.some(place => product.country !== place && product.destination !== place) ||
@@ -415,11 +415,11 @@ function coverMarkup(product) {
     }
 
     function cardMarkup({product, quote}, index) {
-      return `<article class="product-card">${coverMarkup(product)}<div class="card-body">
+      return `<article class="product-card" data-origin="${product.published ? "published" : "sample"}">${coverMarkup(product)}<div class="card-body">
         <div class="date-price"><div class="date-block"><strong>${quote.dateLabel} 出發</strong>${quote.returnDate.slice(5).replace("-", "/")} 返回</div><div class="price">${quote.priceLabel}<small>每人範例報價</small></div></div>
         <h3>${escapeText(product.title)}</h3>
-        <p class="meta">${escapeText(product.getSummary())} · ${escapeText(product.airport)}出發 · ${escapeText(product.agency)}</p>
-        <span class="highlight">${escapeText(product.highlight)}</span>
+        <p class="meta">${escapeText(product.getSummary())}${product.airport ? " · " + escapeText(product.airport) + "出發" : ""} · ${escapeText(product.agency)}</p>
+        <span class="highlight${product.published ? " published" : ""}">${escapeText(product.highlight)}</span>
         <div class="card-bottom"><span class="other-dates">${product.departures.length > 1 ? "另有 " + (product.departures.length - 1) + " 個出發日" : "費用內容見詳情"}</span><button class="card-link" type="button" data-result="${index}" aria-label="查看${escapeText(product.title)}">看詳情</button></div>
       </div></article>`;
     }
@@ -435,7 +435,7 @@ function coverMarkup(product) {
       matches = filterProducts();
       shown = 0;
       get("cards").replaceChildren();
-      get("count").textContent = `${matches.length} 個範例商品`;
+      get("count").textContent = `${matches.length} 個商品`;
       get("reset").hidden = !hasConversation && !get("date").value;
       get("empty").hidden = matches.length > 0;
       showMore();
@@ -498,11 +498,12 @@ function coverMarkup(product) {
 
     function openDetail({product, quote}) {
       get("detail-content").innerHTML = `<h2 id="detail-title">${escapeText(product.title)}</h2>
-        <p class="meta">${escapeText(product.agency)} · ${escapeText(product.airport)}出發</p>
+        <p class="meta">${escapeText(product.agency)}${product.airport ? " · " + escapeText(product.airport) + "出發" : ""}</p>
         <label for="departure">出發日期與價格</label><select id="departure"></select>
         <p id="selected-quote" class="price" role="status"></p><p id="fee"></p>
-        <h3>行程內容</h3><ol>${product.itinerary.map(step => `<li>${escapeText(step)}</li>`).join("")}</ol>
-        <h3>住宿與餐點</h3><p>${escapeText(product.hotel)}</p><p>${escapeText(product.meals)}</p>`;
+        ${product.contact ? `<h3>業者窗口</h3><p>${escapeText(product.contact)}</p>` : ""}
+        <h3>行程內容</h3>${product.itinerary.length ? `<ol>${product.itinerary.map(step => `<li>${escapeText(step)}</li>`).join("")}</ol>` : "<p>旅行社尚未提供每日行程。</p>"}
+        <h3>住宿與餐點</h3>${product.hotel || product.meals ? `<p>${escapeText(product.hotel)}</p><p>${escapeText(product.meals)}</p>` : "<p>請向旅行社確認。</p>"}`;
       const departure = get("departure");
       product.departures.forEach((item, index) => departure.add(new Option(`${item.date} · ${item.priceLabel}`, index, false, item === quote)));
       function updateQuote() {
@@ -530,7 +531,6 @@ function coverMarkup(product) {
       const button = event.target.closest("[data-result]");
       if (button) openDetail(matches[Number(button.dataset.result)]);
     });
-    render();
   </script>
   <script>
 /* 中文教學：業主端與後台端共用的送審流程。
@@ -635,6 +635,53 @@ class SubmissionStore {
   static reset() { localStorage.removeItem(this.key); }
 }
 
+// 中文說明：旅客端由已發布版本組出商品與梯次。同一筆上架資料同時提供日期、報價與窗口。
+function publishedProduct(item) {
+  const region = exampleProducts.find(product => product.destination && item.title.includes(product.destination));
+  const country = region?.country || exampleProducts.find(product => product.country && item.title.includes(product.country))?.country || "";
+  return createProduct({
+    id: item.id,
+    category: item.category,
+    title: item.title,
+    agency: item.agency,
+    country,
+    destination: region?.destination || country || "旅行社行程",
+    airport: "",
+    days: item.category === "flight" ? null : Number(item.days),
+    art: region?.art ?? "mountain",
+    word: region?.word ?? "",
+    highlight: "業者已上架",
+    hotel: "",
+    meals: "",
+    itinerary: [],
+    contact: item.contact,
+    published: true,
+    departures: [new Departure(item.departDate, item.returnDate, Number(item.price), "費用包含項目請向旅行社確認。")]
+  });
+}
+
+function catalogQuoteKey(product, quote) {
+  return JSON.stringify([product.agency, product.category, product.title, product.days, quote.date, quote.returnDate, quote.price]);
+}
+
+function refreshCatalog() {
+  const published = SubmissionStore.load().filter(item => item.state === "published" && !item.validate().length).map(publishedProduct);
+  const currentQuotes = new Set(published.map(product => catalogQuoteKey(product, product.selectedQuote)));
+  // 同一梯次已有業者上架時，以這筆資料呈現；原本範例的其他出發日仍可查詢。
+  const samples = exampleProducts.flatMap(product => {
+    const departures = product.departures.filter(quote => !currentQuotes.has(catalogQuoteKey(product, quote)));
+    if (departures.length === product.departures.length) return [product];
+    return departures.length ? [createProduct({...product, departures})] : [];
+  });
+  catalogProducts = [...published, ...samples];
+  dates = [...new Set(catalogProducts.flatMap(product => product.departures.map(quote => quote.date)))].sort();
+  const dateFilter = get("date");
+  const selectedDate = dateFilter.value;
+  dateFilter.replaceChildren(new Option("不限出發日", ""), ...dates.map(date => new Option(date.replaceAll("-", "/") + " 出發", date)));
+  dateFilter.value = dates.includes(selectedDate) ? selectedDate : "";
+  render();
+}
+
 function node(tag, attrs = {}, ...children) {
   const element = document.createElement(tag);
   for (const [key, value] of Object.entries(attrs)) {
@@ -687,7 +734,7 @@ class AgencyView {
     }
     const note = item.state === "returned" ? node("p", {class: "form-error"}, `退回原因：${item.returnReason}`)
       : item.state === "pending" ? node("p", {class: "muted small"}, "已送出，等待管理員審核。")
-      : item.state === "published" ? node("p", {class: "muted small"}, "管理員已核准。此展示不會把商品加入旅客端商品列表。") : null;
+      : item.state === "published" ? node("p", {class: "muted small"}, "管理員已核准，旅客端可查詢此商品。") : null;
     return node("article", {class: "workflow-card"},
       node("div", {class: "workflow-head"}, node("h3", {}, item.title || "（未命名）"), node("span", {class: `state-badge state-${item.state}`}, item.stateLabel)),
       node("p", {class: "muted small"}, describe(item)), ...(note ? [note] : []), node("div", {class: "workflow-actions"}, ...actions));
@@ -779,16 +826,21 @@ class AdminController {
   refresh() {
     this.items = SubmissionStore.load();
     this.view.render(this.items, {
-      approve: id => this.decide(id, item => { item.approve(); return true; }, "已核准並發布（此展示只更新狀態）。"),
+      approve: id => this.decide(id, item => {
+        if (item.validate().length) { this.view.say("商品資料需修正，請退回業者。"); return false; }
+        item.approve();
+        return true;
+      }, "已核准發布，旅客端可查詢此商品。"),
       reject: (id, reason) => this.decide(id, item => item.reject(reason), "已退回，業者可看到原因。")
     });
   }
   decide(id, action, message) {
-    const item = this.items.find(entry => entry.id === id);
-    if (!item) return false;
+    const items = SubmissionStore.load();
+    const item = items.find(entry => entry.id === id && entry.state === "pending");
+    if (!item) { this.refresh(); this.view.say("此商品已離開待審清單，畫面已更新。"); return true; }
     if (!action(item)) return false;
-    try { SubmissionStore.save(this.items); this.view.say(message); }
-    catch { this.view.say("瀏覽器無法儲存資料，目前變更僅供預覽。"); }
+    try { SubmissionStore.save(items); this.view.say(message); }
+    catch { this.view.say("瀏覽器無法儲存審核結果，請重試。"); }
     this.refresh();
     return true;
   }
@@ -819,6 +871,8 @@ class AdminController {
         } else {
           refreshRole();
         }
+      } else {
+        refreshCatalog();
       }
       if (moveFocus) {
         window.scrollTo(0, 0);
@@ -849,7 +903,9 @@ class AdminController {
       setDemoRole(button.dataset.demoRole);
     }));
     window.addEventListener("storage", event => {
-      if (currentRole === "agency" && (event.key === SubmissionStore.key || event.key === null)) refreshRole();
+      if (event.key !== SubmissionStore.key && event.key !== null) return;
+      if (currentRole === "agency") refreshRole();
+      else if (!currentRole) refreshCatalog();
     });
     try { changeRole(sessionStorage.getItem(roleKey)); }
     catch { changeRole(""); }
