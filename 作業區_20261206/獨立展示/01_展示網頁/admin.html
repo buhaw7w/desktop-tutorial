@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <!-- 中文說明：後台端展示：管理員核准或退回待審商品；資料只存在這台瀏覽器，沒有真正的管理員驗證，核准也不會改變旅客端商品列表。 -->
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>後台端｜旅伴畫面提案</title>
+  <link rel="stylesheet" href="../02_前端程式碼/style.css?v=20261206-workflow"><script src="../02_前端程式碼/settings.js?v=20261017-settings"></script><script src="../02_前端程式碼/workflow.js?v=20261206-workflow" defer></script>
+</head>
+<body data-page="admin">
+  <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">↗</span>旅伴<span class="brand-sub">AI 旅遊搜尋平台</span></a><nav class="header-actions" aria-label="網站選單"><a class="quiet-button" href="index.html">旅客端</a><a class="quiet-button" href="agency.html">業主端</a><a class="quiet-button" href="admin.html" aria-current="page">後台端</a><a class="quiet-button" href="settings.html">設定</a></nav></header>
+  <main class="workflow-main">
+    <p class="eyebrow">後台端｜管理員</p>
+    <h1>商品審核</h1>
+    <p class="muted">對應作業 FR-16、FR-17：核對來源、日期、報價與窗口後核准發布，或附原因退回。此頁為展示，尚未驗證管理員身分，也沒有真正的資料庫發布交易。</p>
+    <p id="admin-status" class="small muted" role="status"></p>
+    <section aria-labelledby="pending-title"><h2 id="pending-title">待審商品</h2><div id="pending-list"></div></section>
+    <section aria-labelledby="done-title"><h2 id="done-title">已處理</h2><div id="done-list"></div></section>
+  </main>
+  <footer class="site-footer">獨立畫面提案 · 所有商品、價格與業者名稱均為示範</footer>
+</body>
+</html>

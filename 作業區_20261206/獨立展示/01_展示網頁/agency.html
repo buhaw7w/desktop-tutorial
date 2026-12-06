@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <!-- 中文說明：業主端展示：旅行社建立草稿並送審；資料只存在這台瀏覽器，沒有資料庫，也沒有真正的登入與權限驗證。 -->
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>業主端｜旅伴畫面提案</title>
+  <link rel="stylesheet" href="../02_前端程式碼/style.css?v=20261206-workflow"><script src="../02_前端程式碼/settings.js?v=20261017-settings"></script><script src="../02_前端程式碼/workflow.js?v=20261206-workflow" defer></script>
+</head>
+<body data-page="agency">
+  <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">↗</span>旅伴<span class="brand-sub">AI 旅遊搜尋平台</span></a><nav class="header-actions" aria-label="網站選單"><a class="quiet-button" href="index.html">旅客端</a><a class="quiet-button" href="agency.html" aria-current="page">業主端</a><a class="quiet-button" href="admin.html">後台端</a><a class="quiet-button" href="settings.html">設定</a></nav></header>
+  <main class="workflow-main">
+    <p class="eyebrow">業主端｜範例旅行社 A</p>
+    <h1>商品上架與送審</h1>
+    <p class="muted">對應作業 FR-14、FR-15：先存草稿，資料完整再送審；被退回時可看原因、修改後重送。此頁為展示，尚未連接帳號與資料庫。</p>
+    <div class="workflow-layout">
+      <form id="submission-form" class="settings-card" novalidate>
+        <h2>商品資料</h2>
+        <label for="f-title">商品名稱</label><input id="f-title" name="title" maxlength="40" placeholder="例：北海道・溫泉與雪景5日">
+        <label for="f-category">商品類型</label><select id="f-category" name="category"><option value="tour">套裝行程</option><option value="bundle">機加酒</option><option value="flight">機票</option></select>
+        <label for="f-days">天數（機票可不填）</label><input id="f-days" name="days" inputmode="numeric" maxlength="2" placeholder="5">
+        <div class="settings-fields"><div><label for="f-depart">出發日</label><input id="f-depart" name="departDate" type="date"></div><div><label for="f-return">回程日</label><input id="f-return" name="returnDate" type="date"></div></div>
+        <label for="f-price">報價（新台幣，整數）</label><input id="f-price" name="price" inputmode="numeric" maxlength="7" placeholder="29100">
+        <label for="f-contact">業者窗口</label><input id="f-contact" name="contact" maxlength="40" placeholder="例：範例旅行社 A 客服 02-0000-0000">
+        <ul id="form-errors" class="form-error" role="alert" hidden></ul>
+        <div class="workflow-actions"><button id="save-draft" class="primary" type="submit">儲存草稿</button><button id="reset-form" class="quiet-button" type="button">清空表單</button></div>
+        <p id="agency-status" class="small muted" role="status"></p>
+      </form>
+      <section aria-labelledby="my-products"><h2 id="my-products">我的商品</h2><div id="submission-list"></div>
+        <p class="small muted">資料只存在這台瀏覽器。<button id="clear-demo" class="quiet-button" type="button">清除展示資料</button></p></section>
+    </div>
+  </main>
+  <footer class="site-footer">獨立畫面提案 · 所有商品、價格與業者名稱均為示範</footer>
+</body>
+</html>
