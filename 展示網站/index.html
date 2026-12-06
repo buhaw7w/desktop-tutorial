@@ -59,7 +59,8 @@ textarea{min-height:62px;display:block;padding:9px 12px;font-size:14px}
 dialog{width:min(630px,calc(100% - 28px));max-height:88vh;border:1px solid var(--line);border-radius:18px;padding:0;color:var(--ink);background:#fffdf8}dialog::backdrop{background:#14251db3}
 .close{display:flex;justify-content:flex-end;padding:10px 14px}.detail{padding:0 22px 22px}.detail h2{color:var(--green)}.detail label,.detail h3{margin-top:16px}.detail label{margin-bottom:6px}.detail #selected-quote{margin-top:10px}.detail .price{text-align:left}
 @media(max-width:900px) and (min-width:681px){.product-grid{grid-template-columns:1fr}}
-.account-nav{display:flex;align-items:center;gap:9px}.account-role{font-size:13px;color:var(--muted)}
+.account-nav{display:flex;align-items:center;gap:7px}.account-role{font-size:13px;color:var(--muted)}
+@media(max-width:480px){.account-nav{gap:5px}.account-nav .quiet-button{padding-inline:10px}.account-role{font-size:12px}}
 .role-settings{padding:26px;width:min(390px,calc(100% - 28px))}.role-settings h2{margin:0 0 18px;color:var(--green)}.role-settings h3{font-size:14px;margin:0 0 8px}
 .appearance{border:0;padding:0;margin:0 0 18px}.appearance legend{font-size:14px;font-weight:700;margin-bottom:8px}
 .theme-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -99,15 +100,20 @@ ul.form-error{list-style:none;margin:12px 0}ul.form-error[hidden],.form-error[hi
     <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">↗</span>旅伴<span class="brand-sub">旅遊搜尋平台</span></a>
     <div class="account-nav">
       <span id="current-role" class="account-role" hidden></span>
+      <button id="open-login" class="quiet-button" type="button" aria-haspopup="dialog">登入</button>
       <button id="open-settings" class="quiet-button" type="button" aria-haspopup="dialog">設定</button>
     </div>
   </header>
   <main id="traveler-page" class="workspace">
     <section class="search-panel" aria-labelledby="search-title">
       <h1 id="search-title">說說你想<br>怎麼旅行。</h1>
-      <p class="muted">輸入目的地、日期或預算，看看有哪些行程。</p>
+      <p id="member-search-help" class="muted" hidden>輸入目的地、日期或預算，看看有哪些行程。</p>
+      <div id="guest-search">
+        <p class="muted">登入會員即可搜尋、篩選與排序行程。</p>
+        <button id="member-login" class="primary full" type="button" aria-haspopup="dialog">登入會員</button>
+      </div>
       <div id="conversation" class="conversation" role="log" aria-label="搜尋對話" hidden></div>
-      <form id="search" role="search">
+      <form id="search" role="search" hidden>
         <label for="query">這次想去哪裡？</label>
         <textarea id="query" placeholder="例如：日本泡溫泉，便宜一點" maxlength="120" rows="2"></textarea>
         <div class="quick-tags" aria-label="常用搜尋"><button type="button">北海道</button><button type="button">日本溫泉</button><button type="button">親子</button><button type="button">滑雪</button></div>
@@ -117,7 +123,7 @@ ul.form-error{list-style:none;margin:12px 0}ul.form-error[hidden],.form-error[hi
 
     <section class="catalog" id="results" aria-labelledby="results-title">
       <div class="catalog-heading"><h2 id="results-title" tabindex="-1">旅遊行程</h2><span class="tiny-note">範例商品與報價</span></div>
-      <div class="catalog-tools">
+      <div id="catalog-tools" class="catalog-tools" hidden>
         <div class="category-tabs" role="group" aria-label="商品種類">
           <button type="button" data-category="tour" aria-pressed="true">套裝行程</button>
           <button type="button" data-category="bundle" aria-pressed="false">機加酒</button>
@@ -165,6 +171,19 @@ ul.form-error{list-style:none;margin:12px 0}ul.form-error[hidden],.form-error[hi
     <section aria-labelledby="done-title"><h2 id="done-title">已處理</h2><div id="done-list"></div></section>
   </main>
   <footer class="site-footer">商品、日期及價格為範例。</footer>
+  <dialog id="login-dialog" class="role-settings" aria-labelledby="login-title">
+    <h2 id="login-title">登入</h2>
+    <p class="muted">選擇展示身分。</p>
+    <div class="role-options" role="group" aria-label="登入身分">
+      <button class="quiet-button" type="button" data-demo-role="agency" aria-pressed="false">業主（旅行社）</button>
+      <button class="quiet-button" type="button" data-demo-role="member" aria-pressed="false">會員</button>
+      <button class="quiet-button" type="button" data-demo-role="admin" aria-pressed="false">管理員</button>
+    </div>
+    <form class="close" method="dialog">
+      <button id="leave-role" class="quiet-button" type="button" hidden>登出</button>
+      <button class="quiet-button">關閉</button>
+    </form>
+  </dialog>
   <dialog id="settings-dialog" class="role-settings" aria-labelledby="settings-title">
     <h2 id="settings-title">設定</h2>
     <fieldset class="appearance">
@@ -175,16 +194,12 @@ ul.form-error{list-style:none;margin:12px 0}ul.form-error[hidden],.form-error[hi
         <label class="theme-choice"><input type="radio" name="theme" value="night">深夜</label>
       </div>
     </fieldset>
-    <h3 id="role-description">登入</h3>
-    <div class="role-options" role="group" aria-labelledby="role-description">
-      <button class="quiet-button" type="button" data-demo-role="" aria-pressed="true" autofocus>旅客</button>
-      <button class="quiet-button" type="button" data-demo-role="agency" aria-pressed="false">旅行社人員</button>
-      <button class="quiet-button" type="button" data-demo-role="admin" aria-pressed="false">管理員</button>
-    </div>
+    <button id="settings-login" class="quiet-button" type="button" aria-haspopup="dialog">登入／切換身分</button>
     <form id="settings-preferences" class="settings-sections" novalidate>
       <details class="settings-section">
         <summary>搜尋偏好</summary>
         <div class="settings-content">
+          <p id="member-preference-note" class="small muted">搜尋偏好開放會員設定。</p>
           <label for="preference-airport">常用出發地</label>
           <select id="preference-airport" name="airport"><option value="any">不限</option><option>桃園</option><option>松山</option><option>台中</option><option>高雄</option></select>
           <p class="small muted">提供搜尋文字的預填選項。</p>
@@ -475,6 +490,7 @@ function coverMarkup(product) {
     }
 
     function filterProducts() {
+      if (!isMember()) return catalogProducts.map(product => ({product, quote: product.selectedQuote}));
       const {date, days, flexible, budget, destinations = [], interests = [], airport, keyword} = filters;
       const departure = get("date").value || date;
       const sort = get("sort").value;
@@ -523,7 +539,7 @@ function coverMarkup(product) {
       shown = 0;
       get("cards").replaceChildren();
       get("count").textContent = `${matches.length} 個商品`;
-      get("reset").hidden = !hasConversation && !get("date").value;
+      get("reset").hidden = !isMember() || (!hasConversation && !get("date").value);
       get("empty").hidden = matches.length > 0;
       showMore();
     }
@@ -541,6 +557,7 @@ function coverMarkup(product) {
 
     // 中文說明：用本機規則整理條件。補日期或天數時，沿用上一輪的目的地和主題。
     function search(query, startNew = false) {
+      if (!isMember()) return;
       query = query.trim();
       if (!query) return;
       const next = parseQuery(query);
@@ -935,10 +952,11 @@ class AdminController {
 
     // 中文說明：設定只切換這個分頁的展示身分。商品依舊由同瀏覽器共用的本機資料保存。
     const rolePages = new Map([
-      ["agency", {page: get("agency-page"), name: "旅行社人員", create: () => new AgencyController(new AgencyView())}],
+      ["agency", {page: get("agency-page"), name: "業主（旅行社）", create: () => new AgencyController(new AgencyView())}],
       ["admin", {page: get("admin-page"), name: "管理員", create: () => new AdminController(new AdminView())}]
     ]);
     const roleKey = "travel-companion-demo-role";
+    const loginDialog = get("login-dialog");
     const roleButtons = document.querySelectorAll("[data-demo-role]");
     const preferenceKey = "travel-demo-preferences-v1";
     const settingsDialog = get("settings-dialog");
@@ -949,6 +967,8 @@ class AdminController {
     const searchPreferenceKeys = ["airport", "category", "sort"];
     let suggestedDeparture = "";
     let currentRole = "";
+
+    function isMember() { return currentRole === "member"; }
 
     function readPreferences() {
       let saved = {};
@@ -975,7 +995,11 @@ class AdminController {
     }
 
     function fillPreferenceForm(preferences) {
-      for (const key of searchPreferenceKeys) preferenceForm.elements[key].value = preferences[key];
+      for (const key of searchPreferenceKeys) {
+        preferenceForm.elements[key].value = preferences[key];
+        preferenceForm.elements[key].disabled = !isMember();
+      }
+      get("member-preference-note").hidden = isMember();
       preferenceForm.elements.dropPercent.value = preferences.dropPercent;
       preferenceForm.elements.siteReminders.checked = preferences.siteReminders;
       preferenceForm.elements.clearance.checked = preferences.clearance;
@@ -1012,7 +1036,8 @@ class AdminController {
         return;
       }
       const preferences = {
-        ...Object.fromEntries(searchPreferenceKeys.map(key => [key, data.get(key)])),
+        ...readPreferences(),
+        ...(isMember() ? Object.fromEntries(searchPreferenceKeys.map(key => [key, data.get(key)])) : {}),
         theme: document.documentElement.dataset.theme,
         siteReminders: data.has("siteReminders"),
         dropPercent,
@@ -1021,7 +1046,7 @@ class AdminController {
       try {
         localStorage.setItem(preferenceKey, JSON.stringify(preferences));
         applySearchPreferences(preferences);
-        if (!currentRole) render();
+        if (isMember()) render();
         showPreferenceStatus("已儲存設定。");
       } catch { showPreferenceStatus("瀏覽器無法儲存設定，請重試。", true); }
     });
@@ -1039,7 +1064,7 @@ class AdminController {
         fillPreferenceForm(defaultPreferences);
         applyTheme(defaultPreferences.theme);
         applySearchPreferences(defaultPreferences);
-        if (!currentRole) render();
+        if (isMember()) render();
         showPreferenceStatus("已恢復預設設定。");
       } catch { showPreferenceStatus("瀏覽器無法恢復預設，請重試。", true); }
     });
@@ -1050,13 +1075,20 @@ class AdminController {
 
     function changeRole(role, moveFocus = false) {
       const selected = rolePages.get(role);
-      currentRole = selected ? role : "";
+      currentRole = selected || role === "member" ? role : "";
       get("traveler-page").hidden = Boolean(selected);
       for (const page of rolePages.values()) page.page.hidden = page !== selected;
-      get("current-role").textContent = selected?.name ?? "";
-      get("current-role").hidden = !selected;
+      const roleName = selected?.name ?? (isMember() ? "會員" : "");
+      get("current-role").textContent = roleName;
+      get("current-role").hidden = !roleName;
+      get("leave-role").hidden = !roleName;
+      get("guest-search").hidden = isMember();
+      get("member-search-help").hidden = !isMember();
+      get("search").hidden = !isMember();
+      get("catalog-tools").hidden = !isMember();
+      get("conversation").hidden = !isMember() || !hasConversation;
       roleButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.demoRole === currentRole)));
-      document.title = selected ? `${selected.name}｜旅伴（展示）` : "旅伴｜找旅遊行程";
+      document.title = roleName ? `${roleName}｜旅伴（展示）` : "旅伴｜找旅遊行程";
       if (selected) {
         if (!selected.controller) {
           selected.controller = selected.create();
@@ -1069,7 +1101,7 @@ class AdminController {
       }
       if (moveFocus) {
         window.scrollTo(0, 0);
-        (selected?.page.querySelector("h1") ?? get("open-settings")).focus({preventScroll:true});
+        (selected?.page.querySelector("h1") ?? get(isMember() ? "query" : "open-login")).focus({preventScroll:true});
       }
     }
 
@@ -1092,10 +1124,24 @@ class AdminController {
       preferenceForm.elements.dropPercent.removeAttribute("aria-invalid");
       showPreferenceStatus();
       settingsDialog.showModal();
-      Array.from(roleButtons).find(button => button.dataset.demoRole === currentRole)?.focus();
+    });
+    function openRoleDialog(focusRole = currentRole) {
+      loginDialog.showModal();
+      Array.from(roleButtons).find(button => button.dataset.demoRole === focusRole)?.focus();
+    }
+    get("open-login").addEventListener("click", () => openRoleDialog());
+    get("member-login").addEventListener("click", () => openRoleDialog("member"));
+    get("settings-login").addEventListener("click", () => openRoleDialog());
+    get("leave-role").addEventListener("click", () => {
+      loginDialog.close();
+      if (settingsDialog.open) settingsDialog.close();
+      setDemoRole("");
+      resetSearch();
+      applySearchPreferences(readPreferences());
     });
     roleButtons.forEach(button => button.addEventListener("click", () => {
-      settingsDialog.close();
+      loginDialog.close();
+      if (settingsDialog.open) settingsDialog.close();
       setDemoRole(button.dataset.demoRole);
     }));
     themeChoices.forEach(choice => choice.addEventListener("change", () => {
@@ -1107,7 +1153,7 @@ class AdminController {
       if (event.key === preferenceKey || event.key === null) applyTheme(readPreferences().theme);
       if (event.key !== SubmissionStore.key && event.key !== null) return;
       if (currentRole === "agency") refreshRole();
-      else if (!currentRole) refreshCatalog();
+      else if (!rolePages.has(currentRole)) refreshCatalog();
     });
     const initialPreferences = readPreferences();
     applyTheme(initialPreferences.theme);
