@@ -5,99 +5,99 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>旅伴｜找旅遊行程</title>
   <style>
-    :root { color-scheme: light; background: #f8f6ef; color: #203b31; font: 16px/1.55 "Microsoft JhengHei", "PingFang TC", sans-serif; --green: #234e3f; --line: #d7ded4; --muted: #52645a; }
-    *, *::before, *::after { box-sizing: border-box; }
-    [hidden] { display: none !important; }
-    body { margin: 0; }
-    button, input, select { font: inherit; }
-    :is(a, button, input, select):focus-visible { outline: 3px solid #ac552f; outline-offset: 3px; }
-    a { color: inherit; }
-    button { cursor: pointer; }
-    header, main, footer { width: min(1100px, calc(100% - 36px)); margin-inline: auto; }
-    header { display: flex; align-items: center; justify-content: space-between; padding-block: 19px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.35rem; font-weight: 800; text-decoration: none; }
-    .mark { display: grid; place-items: center; width: 33px; height: 33px; border-radius: 10px 10px 10px 3px; background: var(--green); color: white; font-size: 1rem; }
-    .top-link { text-underline-offset: 5px; font-size: .9rem; }
-    .hero { background: #234e3f; border-radius: 22px; color: #fffdf6; padding: clamp(24px, 5vw, 54px); }
-    h1, h2, h3, p { margin: 0; }
-    h1 { font-size: clamp(2rem, 6vw, 4rem); letter-spacing: -.045em; line-height: 1.12; }
-    .hero p { margin: 12px 0 21px; color: #e0ebe3; }
-    .search { display: flex; gap: 8px; align-items: center; background: #fffdf8; border-radius: 12px; padding: 6px; max-width: 730px; }
-    .search input { min-width: 0; width: 100%; border: 0; padding: 8px 10px; color: #203b31; background: transparent; border-radius: 7px; }
-    .primary { border: 1px solid var(--green); background: var(--green); color: white; border-radius: 8px; padding: 8px 15px; white-space: nowrap; }
-    .primary:hover { background: #326651; }
-    .chips { margin-top: 13px; gap: 8px; display: flex; flex-wrap: wrap; }
-    .chips button { border: 1px solid #87a399; border-radius: 20px; background: transparent; color: white; padding: 3px 11px; font-size: .88rem; }
-    .chips button:hover { background: #346653; }
-    .results { margin-top: 26px; }
-    .results h2 { font-size: 1.6rem; }
-    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 9px; margin-top: 12px; }
-    .tabs, .controls { display: flex; gap: 7px; flex-wrap: wrap; }
-    .quiet, select { border: 1px solid var(--line); background: #fffdf8; color: #203b31; border-radius: 8px; padding: 7px 11px; }
-    [aria-pressed="true"] { background: #e0ebe1; border-color: #88a694; font-weight: 700; }
-    .caption { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px 12px; color: var(--muted); margin-block: 12px; font-size: .92rem; }
-    .caption button { background: transparent; border: 0; color: var(--green); text-decoration: underline; padding: 0; }
-    .grid { display: grid; gap: 15px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .card { background: #fffdf8; border: 1px solid var(--line); border-radius: 15px; overflow: hidden; }
-    .cover { height: 105px; position: relative; background: #dce6db; overflow: hidden; }
-    .cover svg { display: block; width: 100%; height: 100%; }
-    .cover-label { position: absolute; left: 10px; top: 10px; background: #fffdf4; border-radius: 6px; padding: 3px 9px; font-size: .8rem; font-weight: 700; }
-    .cover-word { display: none; }
-    .info { display: grid; gap: 6px; padding: 14px 15px; }
-    .info h3 { font-size: 1.08rem; }
-    .meta, .sample { color: var(--muted); font-size: .88rem; }
-    .quote { display: flex; justify-content: space-between; align-items: center; gap: 6px 10px; flex-wrap: wrap; border-top: 1px solid #e6eae1; padding-top: 9px; margin-top: 3px; }
-    .price { color: #864b2e; font-size: 1.18rem; }
-    .more { display: block; margin: 16px auto; }
-    .empty { border: 1px solid var(--line); border-radius: 12px; padding: 20px; background: #fffdf8; }
-    dialog { width: min(650px, calc(100% - 28px)); max-height: 88vh; border: 1px solid var(--line); border-radius: 17px; padding: 0; color: #203b31; background: #fffdf8; }
-    dialog::backdrop { background: #152a23aa; }
-    .detail { padding: 0 22px 20px; }
-    .close { display: flex; justify-content: flex-end; padding: 10px 15px; }
-    .detail p, .detail h3, .detail label { margin-top: 10px; }
-    .detail label { display: block; }
-    .detail ol { padding-left: 1.4rem; }
-    footer { margin-block: 23px 28px; border-top: 1px solid var(--line); padding-top: 12px; }
-    @media (max-width: 780px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 500px) { .grid { grid-template-columns: 1fr; } .hero { border-radius: 15px; } .search input { padding-inline: 6px; } }
+/* 中文說明：共用視覺樣式。桌面將需求放左側；窄螢幕依序顯示輸入與單欄商品卡。 */
+/* 中文說明：沿用商品版的米白、橘紅、深綠與暖色邊框；只調整外觀。 */
+:root{--ink:#252923;--muted:#756d64;--paper:#fbf7f1;--green:#213f36;--line:#e8ded2;--warm:#d65e3c;--accent:#c85638;--accent-hover:#ad432a;--white:#fff; color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Microsoft JhengHei","Noto Sans TC",sans-serif}button,textarea,select{font:inherit}a{color:inherit}button,a,summary{touch-action:manipulation}button{cursor:pointer}a{text-decoration:none}button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #d65e3c;outline-offset:4px}button:disabled{cursor:default}h1,h2,h3,p{margin-top:0}h1,h2,h3{line-height:1.35}.muted{color:var(--muted)}.small{font-size:12px}.eyebrow{font-size:12px;letter-spacing:.13em;color:var(--warm);font-weight:700;margin-bottom:14px}
+.site-header{max-width:1360px;margin:auto;padding:24px 40px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px}.brand{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:700;white-space:nowrap}.brand-mark{display:grid;place-items:center;background:var(--green);color:white;width:36px;height:36px;border-radius:12px}.brand-sub{font-size:12px;color:var(--muted);font-weight:400;margin-left:8px}.demo-badge{font-size:11px;letter-spacing:.08em;border:1px solid #e4d6c8;border-radius:50px;padding:5px 11px;white-space:nowrap}
+.workspace{max-width:1360px;margin:auto;padding:42px 40px 55px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:48px}.search-panel{align-self:start;position:sticky;top:26px}.search-panel h1{font-size:38px;font-weight:700;letter-spacing:-.04em;margin-bottom:18px}.search-panel>.muted{margin-bottom:30px;font-size:14px}label{display:block;font-weight:700;font-size:13px;margin-bottom:9px}textarea{width:100%;resize:vertical;border:1px solid #ded2c7;border-radius:15px;background:white;padding:16px;min-height:134px;max-height:350px;color:var(--ink);line-height:1.8}.quick-tags{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 20px}.quick-tags button{background:#f7efe6;border:0;padding:6px 12px;border-radius:50px;color:#665d54;font-size:12px}.primary{background:var(--green);color:white;border:0;border-radius:11px;padding:13px 20px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:15px;font-weight:700}.primary:hover{background:#17463c}.full{width:100%}#preview-status{margin:12px 0 25px;line-height:1.7}.inspiration{border-top:1px solid var(--line);padding:17px 0}.inspiration summary{font-size:13px;cursor:pointer;font-weight:700}.inspiration p{font-size:13px;color:var(--muted);padding-top:14px;margin:0}.small-label{display:block;font-size:11px;font-weight:700;color:var(--warm);margin-bottom:5px}.panel-foot{border-top:1px solid var(--line);padding-top:18px;font-size:11px;color:var(--muted)}.panel-foot span{margin-right:5px}
+.catalog-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px}.catalog-heading .eyebrow{margin-bottom:9px}.catalog-heading h2{font-size:26px;margin:0;letter-spacing:-.02em}.tiny-note{color:var(--muted);font-size:10px;white-space:nowrap;padding-bottom:5px}.category-tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);padding-bottom:14px}.category-tabs button{border:0;background:transparent;border-radius:7px;color:var(--muted);padding:8px 18px;font-size:13px;min-height:40px}.category-tabs button[aria-pressed=true]{background:#fff0e9;color:var(--green);font-weight:700}.result-caption{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;gap:12px;margin:18px 0}.product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.product-card{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 8px 25px #4f3f3114;transition:transform .15s}.product-card:hover{transform:translateY(-3px)}.cover{height:145px;position:relative;overflow:hidden;background:#f8e5d6}.cover svg{display:block;width:100%;height:100%;object-fit:cover}.cover-label{position:absolute;left:16px;top:14px;background:#ffffffdd;color:#283a34;padding:4px 10px;border-radius:20px;font-size:10px}.cover-word{position:absolute;right:18px;bottom:9px;color:#ffffffba;font-size:22px;letter-spacing:.16em;font-weight:700}.card-body{padding:20px}.date-price{display:flex;justify-content:space-between;gap:10px;align-items:start;margin-bottom:15px}.date-block{font-size:12px}.date-block strong{display:block;font-size:15px;font-weight:700}.price{font-size:24px;font-weight:700;color:var(--warm);letter-spacing:-.04em;text-align:right;white-space:nowrap}.price small{display:block;color:var(--muted);font-size:10px;font-weight:400;letter-spacing:0}.card-body h3{font-size:18px;margin-bottom:8px}.meta{font-size:11px;color:var(--muted);margin:0 0 12px;overflow-wrap:anywhere}.highlight{display:inline-block;color:#62594f;background:#f6f2ec;border-radius:5px;padding:3px 8px;font-size:11px;margin-bottom:18px}.card-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:15px}.other-dates{font-size:11px;color:var(--muted)}.card-link{background:var(--green);color:white;padding:8px 13px;border-radius:7px;font-size:12px;font-weight:700}.card-link:hover{background:#17463c}.catalog-foot{font-size:11px;color:var(--muted);margin:22px 0 0}.site-footer{text-align:center;border-top:1px solid var(--line);padding:20px;color:#8a8178;font-size:11px}
+.load-more-wrap{display:flex;justify-content:center;margin-top:24px}.load-more-wrap button[hidden]{display:none}
+/* 中文說明：詳情頁將選定梯次和報價集中顯示，其他資訊按閱讀順序排列。 */
+.detail-main{max-width:1000px;margin:auto;padding:30px 32px 55px}.back-link{font-size:13px;color:var(--muted);display:inline-block;margin-bottom:22px}.detail-layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:30px;align-items:start}.detail-content .cover{height:230px;border-radius:16px;margin-bottom:23px}.detail-content h1{font-size:30px;margin:0 0 9px}.detail-section{padding:22px 0;border-top:1px solid var(--line)}.detail-section h2{font-size:17px;margin-bottom:12px}.detail-section p{font-size:14px;margin-bottom:10px;color:#62594f}.itinerary{margin:0;padding-left:25px;color:#62594f;font-size:14px}.itinerary li{margin:8px 0}.booking-panel{position:sticky;top:24px;background:white;border:1px solid var(--line);border-radius:15px;padding:24px}.booking-panel h2{font-size:17px;margin-bottom:18px}.booking-panel select{width:100%;background:white;color:var(--ink);border:1px solid #ded2c7;border-radius:8px;padding:10px;margin-bottom:16px}.booking-price{font-size:31px;color:var(--warm);font-weight:700;letter-spacing:-.04em;margin:0 0 10px}.booking-caption{font-size:12px;color:var(--muted);margin-bottom:23px}.contact-note{background:#f7efe6;border-radius:8px;padding:12px;font-size:12px;margin-bottom:18px}.quiet-button{background:white;border:1px solid var(--line);padding:10px 13px;min-height:44px;border-radius:8px;color:var(--green);font-size:12px;font-weight:700}.contact-preview{margin:13px 0 0;font-size:12px;color:var(--muted)}.contact-preview[hidden]{display:none}.invalid-product{padding:40px;background:white;border:1px solid var(--line);border-radius:15px}
+/* 中文說明：760px 以下移除左右分欄。手機保留同一份商品資訊，不額外複製資料。 */
+@media(max-width:1050px){.workspace{gap:28px;grid-template-columns:260px minmax(0,1fr);padding:30px 26px}.catalog-heading{display:block}.tiny-note{display:block;margin-top:10px}.card-body{padding:16px}.date-price{display:block}.price{text-align:left;font-size:23px;margin-top:8px}.price small{display:inline;margin-left:7px}.search-panel h1{font-size:32px}.brand-sub{margin-left:3px}}
+@media(max-width:680px){.site-header{padding:18px 20px}.brand-sub{display:none}.workspace{grid-template-columns:1fr;gap:30px;padding:30px 20px}.search-panel{position:static}.search-panel h1{font-size:30px;margin-bottom:10px}.search-panel h1 br,.search-panel>.muted br{display:none}.search-panel>.muted{margin-bottom:20px}.panel-foot{display:none}.inspiration{padding-bottom:0}.catalog-heading h2{font-size:24px}.detail-layout{grid-template-columns:1fr}.booking-panel{position:static;grid-row:1}.detail-main{padding:22px 20px}.detail-content h1{font-size:26px}.date-price{display:flex}.price{text-align:right;margin-top:0}.price small{display:block;margin:0}}
+@media(max-width:500px){.product-grid{grid-template-columns:1fr}.cover{height:155px}.card-body{padding:20px}.result-caption{flex-wrap:wrap}.category-tabs button{padding:8px 16px}.detail-content .cover{height:185px}}
+@media(prefers-reduced-motion:reduce){.product-card{transition:none}.product-card:hover{transform:none}}
+
+/* 中文說明：商品版視覺套用到既有元件；不新增搜尋、會員或交易功能。 */
+.site-header{border-bottom-color:#eadfd3}.demo-badge{background:#fffdf9;color:#756d64}
+.eyebrow,.small-label{color:#af472d}
+.search-panel{background:#fff;border:1px solid #e4d6c8;border-radius:24px;padding:24px;box-shadow:0 18px 60px rgba(93,67,49,.08)}
+.search-panel h1{font-size:34px;color:#213f36}.search-panel>.muted{margin-bottom:24px}
+textarea{background:#fffdf9;border-color:#ded2c7;border-radius:16px}
+.primary,.card-link{background:var(--accent);border-radius:50px}.primary:hover,.card-link:hover{background:var(--accent-hover)}
+.category-tabs button{border-radius:50px}.category-tabs button[aria-pressed=true]{color:#a84427;background:#fff0e9}
+.product-card{border-radius:28px;border-color:#e8ded2;box-shadow:0 18px 45px rgba(79,63,49,.08)}
+.product-card:hover{box-shadow:0 24px 55px rgba(79,63,49,.13)}
+.cover{background:linear-gradient(135deg,#dcefe9 0%,#f8e5d6 58%,#f9d48b 100%)}
+.cover svg{opacity:.22;filter:saturate(.6)}
+.cover::before{content:"";position:absolute;right:-30px;top:-44px;width:125px;height:125px;border:22px solid #ffffff59;border-radius:50%;pointer-events:none}
+.cover::after{content:"";position:absolute;left:55px;bottom:-42px;width:95px;height:95px;transform:rotate(12deg);background:#ffffff40;border-radius:30px;pointer-events:none}
+.cover-label{z-index:1;background:#fffdf9e8;color:#283a34}.cover-word{z-index:1;color:#52645a99}
+.highlight{border-radius:50px;background:#f6f2ec}.card-bottom{border-color:#eee7df}
+.quiet-button{border-radius:50px;border-color:#b9afa3;color:#403a34}.quiet-button:hover{background:#f6f0e9}
+.booking-panel{border-color:#e4d6c8;border-radius:24px;box-shadow:0 18px 45px rgba(79,63,49,.06)}
+.detail-content .cover{border-radius:28px}.contact-note{border-radius:14px}.brand-mark{background:#213f36}
+@media(max-width:1050px){.search-panel{padding:20px}.search-panel h1{font-size:30px}}
+@media(max-width:680px){.search-panel{padding:22px}.search-panel h1{font-size:28px}.workspace{gap:26px}.card-body{padding:22px}}
+[hidden]{display:none!important}
+.search-panel h1{margin-bottom:10px}.search-panel>.muted{margin-bottom:18px}
+.conversation{display:grid;gap:7px;margin:0 0 14px;max-height:290px;overflow:auto}
+.message{margin:0;padding:8px 11px;border-radius:12px;background:#f4efe9;color:#403932;font-size:14px;overflow-wrap:anywhere}
+.message.user{max-width:94%;justify-self:end;background:#e7efe9;color:#213f36}
+textarea{min-height:62px;display:block;padding:9px 12px;font-size:14px}
+.quick-tags{margin:8px 0 12px}.quick-tags button{min-height:31px}
+.catalog-heading{margin-bottom:14px}.catalog-tools{display:flex;gap:10px;align-items:end;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.category-tabs{border:0;padding-bottom:8px}
+.controls{display:flex;gap:7px;padding-bottom:8px;flex-wrap:wrap}
+.controls select,dialog select{border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink);padding:7px 9px;font-size:13px}
+.result-caption{font-size:13px}.result-caption p{margin:0}.reset{background:none;border:0;text-decoration:underline;color:var(--green);padding:0}
+.card-link{border:0}.empty{border:1px solid var(--line);border-radius:14px;padding:18px;background:white}
+dialog{width:min(630px,calc(100% - 28px));max-height:88vh;border:1px solid var(--line);border-radius:18px;padding:0;color:var(--ink);background:#fffdf8}dialog::backdrop{background:#14251db3}
+.close{display:flex;justify-content:flex-end;padding:10px 14px}.detail{padding:0 22px 22px}.detail h2{color:var(--green)}.detail label,.detail h3{margin-top:16px}.detail label{margin-bottom:6px}.detail #selected-quote{margin-top:10px}.detail .price{text-align:left}
+@media(max-width:900px) and (min-width:681px){.product-grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body id="top">
-  <header><a class="brand" href="#top"><span class="mark" aria-hidden="true">旅</span>旅伴</a><a class="top-link" href="#results">瀏覽行程</a></header>
-  <main>
-    <section class="hero" aria-labelledby="search-title">
-      <h1 id="search-title">下一站，想去哪裡？</h1>
-      <p>輸入目的地、出發日或預算，看看有哪些行程。</p>
-      <form id="search" class="search" role="search">
-        <input id="query" aria-label="旅遊需求" placeholder="例如：12月23日，日本5天，3萬元內" maxlength="120">
-        <button class="primary" type="submit">找行程</button>
+  <header class="site-header"><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">↗</span>旅伴<span class="brand-sub">旅遊搜尋平台</span></a><a class="quiet-button" href="#results">瀏覽行程</a></header>
+  <main class="workspace">
+    <section class="search-panel" aria-labelledby="search-title">
+      <h1 id="search-title">說說你想<br>怎麼旅行。</h1>
+      <p class="muted">輸入目的地、日期或預算，看看有哪些行程。</p>
+      <div id="conversation" class="conversation" role="log" aria-label="搜尋對話" hidden></div>
+      <form id="search" role="search">
+        <label for="query">這次想去哪裡？</label>
+        <textarea id="query" placeholder="例如：日本泡溫泉，便宜一點" maxlength="120" rows="2"></textarea>
+        <div class="quick-tags" aria-label="常用搜尋"><button type="button">北海道</button><button type="button">日本溫泉</button><button type="button">親子</button><button type="button">滑雪</button></div>
+        <button class="primary full" type="submit">找行程</button>
       </form>
-      <div class="chips" aria-label="常用搜尋"><button type="button">北海道</button><button type="button">日本溫泉</button><button type="button">親子</button><button type="button">滑雪</button></div>
     </section>
 
-    <section class="results" id="results" aria-labelledby="results-title">
-      <h2 id="results-title" tabindex="-1">旅遊行程</h2>
-      <div class="toolbar">
-        <div class="tabs" role="group" aria-label="商品種類">
-          <button class="quiet" data-category="tour" aria-pressed="true">套裝行程</button>
-          <button class="quiet" data-category="bundle" aria-pressed="false">機加酒</button>
-          <button class="quiet" data-category="flight" aria-pressed="false">機票</button>
+    <section class="catalog" id="results" aria-labelledby="results-title">
+      <div class="catalog-heading"><h2 id="results-title" tabindex="-1">旅遊行程</h2><span class="tiny-note">範例商品與報價</span></div>
+      <div class="catalog-tools">
+        <div class="category-tabs" role="group" aria-label="商品種類">
+          <button type="button" data-category="tour" aria-pressed="true">套裝行程</button>
+          <button type="button" data-category="bundle" aria-pressed="false">機加酒</button>
+          <button type="button" data-category="flight" aria-pressed="false">機票</button>
         </div>
         <div class="controls">
           <select id="date" aria-label="出發日期"><option value="">不限出發日</option></select>
           <select id="sort" aria-label="排序"><option value="low">價格低到高</option><option value="date">出發日由近到遠</option><option value="high">價格高到低</option></select>
         </div>
       </div>
-      <div class="caption"><p id="count" role="status"></p><button id="reset" type="button" hidden>清除條件</button></div>
-      <div id="cards" class="grid"></div>
+      <div class="result-caption"><p id="count" role="status"></p><button class="reset" id="reset" type="button" hidden>清除條件</button></div>
+      <div id="cards" class="product-grid"></div>
       <p id="empty" class="empty" hidden>這組條件目前沒有符合的行程。可以改出發日、預算，或清除條件再找一次。</p>
-      <button id="more" class="quiet more" type="button" hidden>顯示更多</button>
+      <div class="load-more-wrap"><button id="more" class="quiet-button" type="button" hidden>顯示更多</button></div>
       <noscript>請啟用 JavaScript 以瀏覽行程。</noscript>
     </section>
   </main>
-  <footer class="sample">商品、日期及價格為範例。</footer>
+  <footer class="site-footer">商品、日期及價格為範例。</footer>
   <dialog id="detail" aria-labelledby="detail-title">
-    <form method="dialog" class="close"><button class="quiet" aria-label="關閉行程詳情">關閉</button></form>
+    <form method="dialog" class="close"><button class="quiet-button" aria-label="關閉行程詳情">關閉</button></form>
     <div class="detail" id="detail-content"></div>
   </dialog>
   <!-- 中文說明：沿用專題的商品類別和範例資料，打包在同一檔，直接開啟即可使用。 -->
@@ -299,6 +299,7 @@ function coverMarkup(product) {
     const digits = "零一二三四五六七八九";
     let category = "tour";
     let filters = {};
+    let hasConversation = false;
     let matches = [];
     let shown = 0;
 
@@ -354,11 +355,12 @@ function coverMarkup(product) {
     }
 
     function cardMarkup({product, quote}, index) {
-      return `<article class="card">${coverMarkup(product)}<div class="info">
+      return `<article class="product-card">${coverMarkup(product)}<div class="card-body">
+        <div class="date-price"><div class="date-block"><strong>${quote.dateLabel} 出發</strong>${quote.returnDate.slice(5).replace("-", "/")} 返回</div><div class="price">${quote.priceLabel}<small>每人範例報價</small></div></div>
         <h3>${escapeText(product.title)}</h3>
         <p class="meta">${escapeText(product.getSummary())} · ${escapeText(product.airport)}出發 · ${escapeText(product.agency)}</p>
-        <p class="meta">${quote.dateLabel} 出發${product.departures.length > 1 ? " · 另有出發日" : ""}</p>
-        <div class="quote"><strong class="price">${quote.priceLabel}</strong><button class="quiet" type="button" data-result="${index}" aria-label="查看${escapeText(product.title)}">看詳情</button></div>
+        <span class="highlight">${escapeText(product.highlight)}</span>
+        <div class="card-bottom"><span class="other-dates">${product.departures.length > 1 ? "另有 " + (product.departures.length - 1) + " 個出發日" : "費用內容見詳情"}</span><button class="card-link" type="button" data-result="${index}" aria-label="查看${escapeText(product.title)}">看詳情</button></div>
       </div></article>`;
     }
 
@@ -373,21 +375,61 @@ function coverMarkup(product) {
       matches = filterProducts();
       shown = 0;
       get("cards").replaceChildren();
-      get("count").textContent = `${matches.length} 個範例商品${get("query").value.trim() ? " · " + get("query").value.trim() : ""}`;
-      get("reset").hidden = !get("query").value.trim() && !get("date").value;
+      get("count").textContent = `${matches.length} 個範例商品`;
+      get("reset").hidden = !hasConversation && !get("date").value;
       get("empty").hidden = matches.length > 0;
       showMore();
     }
 
-    function search(query) {
-      get("query").value = query;
-      filters = parseQuery(query.trim());
+    function addMessage(text, user = false) {
+      const message = document.createElement("p");
+      message.className = user ? "message user" : "message";
+      message.textContent = text;
+      const conversation = get("conversation");
+      conversation.hidden = false;
+      conversation.append(message);
+      if (conversation.childElementCount > 4) conversation.firstElementChild.remove();
+      conversation.scrollTop = conversation.scrollHeight;
+    }
+
+    // 中文說明：用本機規則整理條件。補日期或天數時，沿用上一輪的目的地和主題。
+    function search(query, startNew = false) {
+      query = query.trim();
+      if (!query) return;
+      const next = parseQuery(query);
+      const refinement = hasConversation && !startNew && !next.destinations.length && !next.interests.length &&
+        (next.date || next.days || next.budget != null || next.airport || /便宜|低價/.test(query));
+      if (refinement) {
+        if (next.date) filters.date = next.date;
+        if (next.days) { filters.days = next.days; filters.flexible = next.flexible; }
+        if (next.budget != null) filters.budget = next.budget;
+        if (next.airport) filters.airport = next.airport;
+      } else {
+        filters = next;
+      }
+      hasConversation = true;
+      get("query").value = "";
       get("date").value = filters.date ? dates.find(date => date.endsWith(filters.date)) ?? "" : "";
       if (/機加酒|機票加住宿/.test(query)) category = "bundle";
       else if (/機票/.test(query)) category = "flight";
+      if (/便宜|低價/.test(query)) get("sort").value = "low";
       updateTabs();
       render();
-      get("results-title").focus();
+      addMessage(query, true);
+      const reply = matches.length ? `找到 ${matches.length} 筆符合條件的行程。` : "目前沒有符合條件的行程。";
+      const questions = [!filters.date && "想在哪一天出發？", !filters.days && "預計玩幾天？"].filter(Boolean);
+      addMessage(matches.length && questions.length && !filters.keyword ? questions.join("") : reply);
+      get("query").focus({preventScroll:true});
+    }
+
+    function resetSearch() {
+      filters = {};
+      hasConversation = false;
+      get("query").value = "";
+      get("date").value = "";
+      get("conversation").hidden = true;
+      get("conversation").replaceChildren();
+      render();
     }
 
     function updateTabs() {
@@ -414,11 +456,11 @@ function coverMarkup(product) {
     }
 
     get("search").addEventListener("submit", event => { event.preventDefault(); search(get("query").value); });
-    document.querySelectorAll(".chips button").forEach(button => button.addEventListener("click", () => search(button.textContent)));
+    document.querySelectorAll(".quick-tags button").forEach(button => button.addEventListener("click", () => search(button.textContent, true)));
     document.querySelectorAll("[data-category]").forEach(button => button.addEventListener("click", () => { category = button.dataset.category; updateTabs(); render(); }));
     get("date").addEventListener("change", () => { filters.date = ""; render(); });
     get("sort").addEventListener("change", render);
-    get("reset").addEventListener("click", () => search(""));
+    get("reset").addEventListener("click", resetSearch);
     get("more").addEventListener("click", () => {
       const firstNew = shown;
       showMore();
