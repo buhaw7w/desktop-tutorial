@@ -60,6 +60,8 @@ dialog{width:min(630px,calc(100% - 28px));max-height:88vh;border:1px solid var(-
 .close{display:flex;justify-content:flex-end;padding:10px 14px}.detail{padding:0 22px 22px}.detail h2{color:var(--green)}.detail label,.detail h3{margin-top:16px}.detail label{margin-bottom:6px}.detail #selected-quote{margin-top:10px}.detail .price{text-align:left}
 @media(max-width:900px) and (min-width:681px){.product-grid{grid-template-columns:1fr}}
 .account-nav{display:flex;align-items:center;gap:7px}.account-role{font-size:13px;color:var(--muted)}
+.account-nav .settings-icon{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;font:22px/1 "Segoe UI Symbol",sans-serif}
+.member-history-list{margin:0;padding-left:18px;color:var(--muted);font-size:13px}.member-history-list li{overflow-wrap:anywhere}
 @media(max-width:480px){.account-nav{gap:5px}.account-nav .quiet-button{padding-inline:10px}.account-role{font-size:12px}}
 .role-settings{padding:26px;width:min(390px,calc(100% - 28px))}.role-settings h2{margin:0 0 18px;color:var(--green)}.role-settings h3{font-size:14px;margin:0 0 8px}
 .appearance{border:0;padding:0;margin:0 0 18px}.appearance legend{font-size:14px;font-weight:700;margin-bottom:8px}
@@ -101,24 +103,21 @@ ul.form-error{list-style:none;margin:12px 0}ul.form-error[hidden],.form-error[hi
     <div class="account-nav">
       <span id="current-role" class="account-role" hidden></span>
       <button id="open-login" class="quiet-button" type="button" aria-haspopup="dialog">登入</button>
-      <button id="open-settings" class="quiet-button" type="button" aria-haspopup="dialog">設定</button>
+      <button id="open-settings" class="quiet-button settings-icon" type="button" aria-label="設定" title="設定" aria-haspopup="dialog"><span aria-hidden="true">⚙︎</span></button>
     </div>
   </header>
   <main id="traveler-page" class="workspace">
     <section class="search-panel" aria-labelledby="search-title">
       <h1 id="search-title">說說你想<br>怎麼旅行。</h1>
-      <p id="member-search-help" class="muted" hidden>輸入目的地、日期或預算，看看有哪些行程。</p>
-      <div id="guest-search">
-        <p class="muted">登入會員即可搜尋、篩選與排序行程。</p>
-        <button id="member-login" class="primary full" type="button" aria-haspopup="dialog">登入會員</button>
-      </div>
+      <p class="muted">輸入目的地、日期或預算，看看有哪些行程。</p>
       <div id="conversation" class="conversation" role="log" aria-label="搜尋對話" hidden></div>
-      <form id="search" role="search" hidden>
+      <form id="search" role="search">
         <label for="query">這次想去哪裡？</label>
         <textarea id="query" placeholder="例如：日本泡溫泉，便宜一點" maxlength="120" rows="2"></textarea>
         <div class="quick-tags" aria-label="常用搜尋"><button type="button">北海道</button><button type="button">日本溫泉</button><button type="button">親子</button><button type="button">滑雪</button></div>
         <button class="primary full" type="submit">找行程</button>
       </form>
+      <p id="guest-history-note" class="small muted">登入會員可保留搜尋與瀏覽紀錄。</p>
     </section>
 
     <section class="catalog" id="results" aria-labelledby="results-title">
@@ -196,6 +195,15 @@ ul.form-error{list-style:none;margin:12px 0}ul.form-error[hidden],.form-error[hi
     </fieldset>
     <button id="settings-login" class="quiet-button" type="button" aria-haspopup="dialog">登入／切換身分</button>
     <form id="settings-preferences" class="settings-sections" novalidate>
+      <details id="member-history" class="settings-section" hidden>
+        <summary>使用紀錄</summary>
+        <div class="settings-content">
+          <p class="small muted">最近的使用紀錄保存在這個瀏覽器。</p>
+          <h3>近期搜尋</h3><ul id="recent-searches" class="member-history-list"></ul>
+          <h3>看過的行程</h3><ul id="recent-products" class="member-history-list"></ul>
+          <div class="settings-buttons"><button id="clear-member-history" class="quiet-button" type="button">清除使用紀錄</button></div>
+        </div>
+      </details>
       <details class="settings-section">
         <summary>搜尋偏好</summary>
         <div class="settings-content">
@@ -461,6 +469,12 @@ function coverMarkup(product) {
     let dates = [];
     let matches = [];
     let shown = 0;
+    let guestCategory = "";
+
+    function requestedCategory(value) {
+      if (/機加酒|機票加住宿/.test(value)) return "bundle";
+      return /機票/.test(value) ? "flight" : "";
+    }
 
     function parseQuery(value) {
       const text = value.normalize("NFKC").replaceAll("台", "臺").replace(/(?<=\d),(?=\d{3}(?:\D|$))/g, "");
@@ -480,7 +494,7 @@ function coverMarkup(product) {
         destinations,
         interests,
         airport,
-        keyword: destinations.length || interests.length || date || duration || money || airport || /便宜|低價|推薦/.test(text) ? "" : text
+        keyword: destinations.length || interests.length || date || duration || money || airport || requestedCategory(text) || /便宜|低價|推薦/.test(text) ? "" : text
       };
     }
 
@@ -490,13 +504,15 @@ function coverMarkup(product) {
     }
 
     function filterProducts() {
-      if (!isMember()) return catalogProducts.map(product => ({product, quote: product.selectedQuote}));
+      const member = isMember();
+      if (!member && !hasConversation) return catalogProducts.map(product => ({product, quote: product.selectedQuote}));
       const {date, days, flexible, budget, destinations = [], interests = [], airport, keyword} = filters;
-      const departure = get("date").value || date;
-      const sort = get("sort").value;
+      const departure = (member && get("date").value) || date;
+      const sort = member ? get("sort").value : "low";
+      const activeCategory = member ? category : guestCategory;
       return catalogProducts.flatMap(product => {
         const description = [product.title, product.highlight, product.destination, ...product.itinerary].join(" ");
-        if (product.category !== category ||
+        if ((activeCategory && product.category !== activeCategory) ||
             destinations.some(place => product.country !== place && product.destination !== place) ||
             interests.some(theme => !description.includes(theme)) ||
             (airport && product.airport.replaceAll("台", "臺") !== airport) ||
@@ -539,7 +555,7 @@ function coverMarkup(product) {
       shown = 0;
       get("cards").replaceChildren();
       get("count").textContent = `${matches.length} 個商品`;
-      get("reset").hidden = !isMember() || (!hasConversation && !get("date").value);
+      get("reset").hidden = !hasConversation && !(isMember() && get("date").value);
       get("empty").hidden = matches.length > 0;
       showMore();
     }
@@ -557,7 +573,6 @@ function coverMarkup(product) {
 
     // 中文說明：用本機規則整理條件。補日期或天數時，沿用上一輪的目的地和主題。
     function search(query, startNew = false) {
-      if (!isMember()) return;
       query = query.trim();
       if (!query) return;
       const next = parseQuery(query);
@@ -573,12 +588,17 @@ function coverMarkup(product) {
       }
       hasConversation = true;
       get("query").value = "";
-      get("date").value = filters.date ? dates.find(date => date.endsWith(filters.date)) ?? "" : "";
-      if (/機加酒|機票加住宿/.test(query)) category = "bundle";
-      else if (/機票/.test(query)) category = "flight";
-      if (/便宜|低價/.test(query)) get("sort").value = "low";
-      updateTabs();
+      const askedCategory = requestedCategory(query);
+      if (isMember()) {
+        get("date").value = filters.date ? dates.find(date => date.endsWith(filters.date)) ?? "" : "";
+        if (askedCategory) category = askedCategory;
+        if (/便宜|低價/.test(query)) get("sort").value = "low";
+        updateTabs();
+      } else if (askedCategory || !refinement) {
+        guestCategory = askedCategory;
+      }
       render();
+      rememberActivity("searches", query);
       addMessage(query, true);
       const reply = matches.length ? `找到 ${matches.length} 筆符合條件的行程。` : "目前沒有符合條件的行程。";
       const questions = [!filters.date && "想在哪一天出發？", !filters.days && "預計玩幾天？"].filter(Boolean);
@@ -586,13 +606,18 @@ function coverMarkup(product) {
       get("query").focus({preventScroll:true});
     }
 
-    function resetSearch() {
+    function clearSearch() {
       filters = {};
       hasConversation = false;
+      guestCategory = "";
       get("query").value = "";
       get("date").value = "";
       get("conversation").hidden = true;
       get("conversation").replaceChildren();
+    }
+
+    function resetSearch() {
+      clearSearch();
       render();
     }
 
@@ -618,6 +643,7 @@ function coverMarkup(product) {
       departure.addEventListener("change", updateQuote);
       updateQuote();
       get("detail").showModal();
+      rememberActivity("products", `${product.title} · ${quote.dateLabel} 出發`);
     }
 
     get("search").addEventListener("submit", event => { event.preventDefault(); search(get("query").value); });
@@ -956,6 +982,7 @@ class AdminController {
       ["admin", {page: get("admin-page"), name: "管理員", create: () => new AdminController(new AdminView())}]
     ]);
     const roleKey = "travel-companion-demo-role";
+    const activityKey = "travel-companion-member-history-v1";
     const loginDialog = get("login-dialog");
     const roleButtons = document.querySelectorAll("[data-demo-role]");
     const preferenceKey = "travel-demo-preferences-v1";
@@ -969,6 +996,48 @@ class AdminController {
     let currentRole = "";
 
     function isMember() { return currentRole === "member"; }
+
+    function readMemberHistory() {
+      let stored = {};
+      try { stored = JSON.parse(localStorage.getItem(activityKey) || "{}") ?? {}; }
+      catch { /* 沒有可讀的使用紀錄時，顯示空清單。 */ }
+      const list = key => Array.isArray(stored[key])
+        ? stored[key].filter(value => typeof value === "string").map(value => value.slice(0, 140)).slice(0, 10)
+        : [];
+      return {searches: list("searches"), products: list("products")};
+    }
+
+    // 中文說明：只記錄這個瀏覽器的展示會員操作，訪客搜尋不會寫入。
+    function rememberActivity(key, text) {
+      if (!isMember()) return;
+      const history = readMemberHistory();
+      const entry = text.trim().slice(0, 140);
+      history[key] = [entry, ...history[key].filter(value => value !== entry)].slice(0, 10);
+      try { localStorage.setItem(activityKey, JSON.stringify(history)); }
+      catch { /* 儲存受限時，仍可繼續搜尋與瀏覽。 */ }
+    }
+
+    function showMemberHistory() {
+      get("member-history").hidden = !isMember();
+      if (!isMember()) {
+        get("recent-searches").replaceChildren();
+        get("recent-products").replaceChildren();
+        return;
+      }
+      const {searches, products} = readMemberHistory();
+      get("recent-searches").replaceChildren(...(searches.length ? searches : ["尚無搜尋紀錄。"]).map(value => node("li", {}, value)));
+      get("recent-products").replaceChildren(...(products.length ? products : ["尚無瀏覽紀錄。"]).map(value => node("li", {}, value)));
+      get("clear-member-history").disabled = !(searches.length || products.length);
+    }
+
+    get("clear-member-history").addEventListener("click", () => {
+      if (!isMember() || !window.confirm("清除這個瀏覽器的會員搜尋與瀏覽紀錄？")) return;
+      try {
+        localStorage.removeItem(activityKey);
+        showMemberHistory();
+        showPreferenceStatus("已清除使用紀錄。");
+      } catch { showPreferenceStatus("瀏覽器無法清除使用紀錄，請重試。", true); }
+    });
 
     function readPreferences() {
       let saved = {};
@@ -1045,8 +1114,10 @@ class AdminController {
       };
       try {
         localStorage.setItem(preferenceKey, JSON.stringify(preferences));
-        applySearchPreferences(preferences);
-        if (isMember()) render();
+        if (isMember()) {
+          applySearchPreferences(preferences);
+          render();
+        }
         showPreferenceStatus("已儲存設定。");
       } catch { showPreferenceStatus("瀏覽器無法儲存設定，請重試。", true); }
     });
@@ -1063,8 +1134,10 @@ class AdminController {
         localStorage.removeItem(preferenceKey);
         fillPreferenceForm(defaultPreferences);
         applyTheme(defaultPreferences.theme);
-        applySearchPreferences(defaultPreferences);
-        if (isMember()) render();
+        if (isMember()) {
+          applySearchPreferences(defaultPreferences);
+          render();
+        }
         showPreferenceStatus("已恢復預設設定。");
       } catch { showPreferenceStatus("瀏覽器無法恢復預設，請重試。", true); }
     });
@@ -1075,18 +1148,22 @@ class AdminController {
 
     function changeRole(role, moveFocus = false) {
       const selected = rolePages.get(role);
+      const wasMember = isMember();
       currentRole = selected || role === "member" ? role : "";
+      if (wasMember !== isMember()) {
+        clearSearch();
+        if (isMember()) applySearchPreferences(readPreferences());
+      }
       get("traveler-page").hidden = Boolean(selected);
       for (const page of rolePages.values()) page.page.hidden = page !== selected;
       const roleName = selected?.name ?? (isMember() ? "會員" : "");
       get("current-role").textContent = roleName;
       get("current-role").hidden = !roleName;
       get("leave-role").hidden = !roleName;
-      get("guest-search").hidden = isMember();
-      get("member-search-help").hidden = !isMember();
-      get("search").hidden = !isMember();
+      get("guest-history-note").hidden = isMember();
       get("catalog-tools").hidden = !isMember();
-      get("conversation").hidden = !isMember() || !hasConversation;
+      get("conversation").hidden = !hasConversation;
+      showMemberHistory();
       roleButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.demoRole === currentRole)));
       document.title = roleName ? `${roleName}｜旅伴（展示）` : "旅伴｜找旅遊行程";
       if (selected) {
@@ -1121,6 +1198,7 @@ class AdminController {
 
     get("open-settings").addEventListener("click", () => {
       fillPreferenceForm(readPreferences());
+      showMemberHistory();
       preferenceForm.elements.dropPercent.removeAttribute("aria-invalid");
       showPreferenceStatus();
       settingsDialog.showModal();
@@ -1130,14 +1208,12 @@ class AdminController {
       Array.from(roleButtons).find(button => button.dataset.demoRole === focusRole)?.focus();
     }
     get("open-login").addEventListener("click", () => openRoleDialog());
-    get("member-login").addEventListener("click", () => openRoleDialog("member"));
     get("settings-login").addEventListener("click", () => openRoleDialog());
     get("leave-role").addEventListener("click", () => {
       loginDialog.close();
       if (settingsDialog.open) settingsDialog.close();
+      clearSearch();
       setDemoRole("");
-      resetSearch();
-      applySearchPreferences(readPreferences());
     });
     roleButtons.forEach(button => button.addEventListener("click", () => {
       loginDialog.close();
@@ -1151,13 +1227,13 @@ class AdminController {
     }));
     window.addEventListener("storage", event => {
       if (event.key === preferenceKey || event.key === null) applyTheme(readPreferences().theme);
+      if (event.key === activityKey || event.key === null) showMemberHistory();
       if (event.key !== SubmissionStore.key && event.key !== null) return;
       if (currentRole === "agency") refreshRole();
       else if (!rolePages.has(currentRole)) refreshCatalog();
     });
     const initialPreferences = readPreferences();
     applyTheme(initialPreferences.theme);
-    applySearchPreferences(initialPreferences);
     try { changeRole(sessionStorage.getItem(roleKey)); }
     catch { changeRole(""); }
   </script>
