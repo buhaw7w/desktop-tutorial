@@ -67,6 +67,11 @@ dialog{width:min(630px,calc(100% - 28px));max-height:88vh;border:1px solid var(-
 .theme-choice input{accent-color:var(--accent);margin:0}.theme-choice:has(:checked){background:var(--soft);border-color:var(--accent)}
 .role-options{display:grid;gap:9px}.role-options button{text-align:left;font-size:15px}.role-options button[aria-pressed=true]{background:var(--soft);border-color:var(--line);font-weight:700}
 .role-options button[aria-pressed=true]::after{content:"目前";float:right;font-size:12px;color:var(--green)}.role-settings .close{padding:14px 0 0}
+.settings-sections{margin-top:16px}.settings-section{border-top:1px solid var(--line);padding:10px 0}.settings-section summary{cursor:pointer;font-weight:700}
+.settings-content{display:grid;gap:9px;padding-top:10px}.settings-content label{margin:0}.settings-content :is(select,input[type="number"]){width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--surface);color:var(--ink)}
+.settings-content .toggle{display:flex;align-items:center;gap:6px;font-weight:400}.settings-content .small{margin:0}
+.settings-buttons{display:flex;flex-wrap:wrap;gap:7px}.settings-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:12px}
+.role-settings .settings-message{margin:8px 0 0}.settings-message:empty{display:none}
 .workflow-main .settings-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
 .workflow-main .settings-card h2{margin-top:0}.settings-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .form-error{background:#fff0e9;color:#8f3021;padding:9px 12px;border-radius:8px}
@@ -120,7 +125,7 @@ ul.form-error{list-style:none;margin:12px 0}ul.form-error[hidden],.form-error[hi
         </div>
         <div class="controls">
           <select id="date" aria-label="出發日期"><option value="">不限出發日</option></select>
-          <select id="sort" aria-label="排序"><option value="low">價格低到高</option><option value="date">出發日由近到遠</option><option value="high">價格高到低</option></select>
+          <select id="sort" aria-label="排序"><option value="low">價格低到高</option><option value="date">出發日早到晚</option><option value="high">價格高到低</option><option value="days">天數少到多</option></select>
         </div>
       </div>
       <div class="result-caption"><p id="count" role="status"></p><button class="reset" id="reset" type="button" hidden>清除條件</button></div>
@@ -176,7 +181,63 @@ ul.form-error{list-style:none;margin:12px 0}ul.form-error[hidden],.form-error[hi
       <button class="quiet-button" type="button" data-demo-role="agency" aria-pressed="false">旅行社人員</button>
       <button class="quiet-button" type="button" data-demo-role="admin" aria-pressed="false">管理員</button>
     </div>
-    <form class="close" method="dialog"><button class="quiet-button">關閉</button></form>
+    <form id="settings-preferences" class="settings-sections" novalidate>
+      <details class="settings-section">
+        <summary>搜尋偏好</summary>
+        <div class="settings-content">
+          <label for="preference-airport">常用出發地</label>
+          <select id="preference-airport" name="airport"><option value="any">不限</option><option>桃園</option><option>松山</option><option>台中</option><option>高雄</option></select>
+          <p class="small muted">提供搜尋文字的預填選項。</p>
+          <label for="preference-category">預設商品類型</label>
+          <select id="preference-category" name="category"><option value="tour">套裝行程</option><option value="bundle">機加酒</option><option value="flight">機票</option></select>
+          <label for="preference-sort">預設商品排列</label>
+          <select id="preference-sort" name="sort"><option value="price-asc">價格由低到高</option><option value="date-asc">出發日期由早到晚</option><option value="price-desc">價格由高到低</option><option value="days-asc">天數由少到多</option></select>
+        </div>
+      </details>
+      <details class="settings-section">
+        <summary>降價與出清提醒</summary>
+        <div class="settings-content">
+          <p class="small muted">可儲存提醒偏好。網站與 LINE 通知服務待串接。</p>
+          <label class="toggle"><input type="checkbox" name="siteReminders">希望在網站收到降價提醒</label>
+          <label for="preference-drop">價格降低多少時提醒（％）</label>
+          <input id="preference-drop" type="number" name="dropPercent" min="1" max="50" step="1" inputmode="numeric" aria-describedby="settings-error">
+          <label class="toggle"><input type="checkbox" name="clearance">也提醒旅行社標示的出清商品</label>
+          <div class="settings-buttons"><button class="quiet-button" type="button" data-planned="LINE 提醒">LINE 提醒</button></div>
+        </div>
+      </details>
+      <details class="settings-section">
+        <summary>我的帳號</summary>
+        <div class="settings-content">
+          <p class="small muted">正式帳號服務待串接。上方「登入」可切換展示身分。</p>
+          <div class="settings-buttons">
+            <button class="quiet-button" type="button" data-planned="帳號登入">帳號登入</button>
+            <button class="quiet-button" type="button" data-planned="建立帳號">建立帳號</button>
+            <button class="quiet-button" type="button" data-planned="忘記密碼">忘記密碼</button>
+          </div>
+        </div>
+      </details>
+      <details class="settings-section">
+        <summary>隱私與清除設定</summary>
+        <div class="settings-content">
+          <p class="small muted">偏好只儲存在這個瀏覽器。恢復預設只清除搜尋、外觀與提醒偏好。</p>
+          <div class="settings-buttons"><button id="open-settings-reset" class="quiet-button" type="button">恢復預設設定</button></div>
+        </div>
+      </details>
+      <p id="settings-error" class="form-error settings-message" role="alert" hidden></p>
+      <p id="settings-status" class="small muted settings-message" role="status"></p>
+      <div class="settings-actions">
+        <button id="close-settings" class="quiet-button" type="button">關閉</button>
+        <button class="primary" type="submit">儲存設定</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="settings-reset" class="role-settings" aria-labelledby="settings-reset-title">
+    <h2 id="settings-reset-title">恢復預設設定？</h2>
+    <p>將外觀、搜尋與提醒偏好恢復成預設值。</p>
+    <form class="settings-actions" method="dialog">
+      <button class="quiet-button" value="cancel">取消</button>
+      <button class="primary" value="reset">確認恢復</button>
+    </form>
   </dialog>
   <dialog id="detail" aria-labelledby="detail-title">
     <form method="dialog" class="close"><button class="quiet-button" aria-label="關閉行程詳情">關閉</button></form>
@@ -409,6 +470,10 @@ function coverMarkup(product) {
     }
 
     // 中文說明：先找符合條件的梯次，再用同一筆梯次顯示日期與價格。
+    function tripDays(product, quote) {
+      return product.days ?? Math.round((Date.parse(quote.returnDate) - Date.parse(quote.date)) / 86400000) + 1;
+    }
+
     function filterProducts() {
       const {date, days, flexible, budget, destinations = [], interests = [], airport, keyword} = filters;
       const departure = get("date").value || date;
@@ -421,14 +486,15 @@ function coverMarkup(product) {
             (airport && product.airport.replaceAll("台", "臺") !== airport) ||
             (keyword && !description.includes(keyword))) return [];
         const quotes = product.departures.filter(quote => {
-          const tripDays = product.days ?? Math.round((Date.parse(quote.returnDate) - Date.parse(quote.date)) / 86400000) + 1;
           return (!departure || quote.date.endsWith(departure)) &&
-            (!days || Math.abs(tripDays - days) <= (flexible ? 1 : 0)) &&
+            (!days || Math.abs(tripDays(product, quote) - days) <= (flexible ? 1 : 0)) &&
             (budget == null || (quote.price != null && quote.price <= budget));
         });
+        if (sort === "date") quotes.sort((a, b) => a.date.localeCompare(b.date));
         return quotes.length ? [{product, quote: quotes[0]}] : [];
       }).sort((a, b) => {
         if (sort === "date") return a.quote.date.localeCompare(b.quote.date);
+        if (sort === "days") return tripDays(a.product, a.quote) - tripDays(b.product, b.quote);
         if (a.quote.price == null) return b.quote.price == null ? 0 : 1;
         if (b.quote.price == null) return -1;
         return (a.quote.price - b.quote.price) * (sort === "high" ? -1 : 1);
@@ -874,15 +940,32 @@ class AdminController {
     ]);
     const roleKey = "travel-companion-demo-role";
     const roleButtons = document.querySelectorAll("[data-demo-role]");
-    const themeKey = "travel-demo-preferences-v1";
-    const themeChoices = Array.from(get("settings-dialog").querySelectorAll('input[name="theme"]'));
+    const preferenceKey = "travel-demo-preferences-v1";
+    const settingsDialog = get("settings-dialog");
+    const preferenceForm = get("settings-preferences");
+    const themeChoices = Array.from(settingsDialog.querySelectorAll('input[name="theme"]'));
+    const defaultPreferences = {theme:"warm", airport:"any", category:"tour", sort:"price-asc", siteReminders:true, dropPercent:10, clearance:true};
+    const sortingModes = {"price-asc":"low", "date-asc":"date", "price-desc":"high", "days-asc":"days"};
+    const searchPreferenceKeys = ["airport", "category", "sort"];
+    let suggestedDeparture = "";
     let currentRole = "";
 
     function readPreferences() {
+      let saved = {};
       try {
-        const value = JSON.parse(localStorage.getItem(themeKey) || "{}");
-        return value && typeof value === "object" && !Array.isArray(value) ? value : {};
-      } catch { return {}; }
+        const value = JSON.parse(localStorage.getItem(preferenceKey) || "{}");
+        if (value && typeof value === "object" && !Array.isArray(value)) saved = value;
+      } catch { /* 既有設定無法讀取時，套用預設值。 */ }
+      const preferences = {...defaultPreferences};
+      if (themeChoices.some(choice => choice.value === saved.theme)) preferences.theme = saved.theme;
+      for (const key of searchPreferenceKeys) {
+        if (Array.from(preferenceForm.elements[key].options).some(option => option.value === saved[key])) preferences[key] = saved[key];
+      }
+      for (const key of ["siteReminders", "clearance"]) {
+        if (typeof saved[key] === "boolean") preferences[key] = saved[key];
+      }
+      if (Number.isInteger(saved.dropPercent) && saved.dropPercent >= 1 && saved.dropPercent <= 50) preferences.dropPercent = saved.dropPercent;
+      return preferences;
     }
 
     function applyTheme(theme) {
@@ -890,6 +973,80 @@ class AdminController {
       selected.checked = true;
       document.documentElement.dataset.theme = selected.value;
     }
+
+    function fillPreferenceForm(preferences) {
+      for (const key of searchPreferenceKeys) preferenceForm.elements[key].value = preferences[key];
+      preferenceForm.elements.dropPercent.value = preferences.dropPercent;
+      preferenceForm.elements.siteReminders.checked = preferences.siteReminders;
+      preferenceForm.elements.clearance.checked = preferences.clearance;
+    }
+
+    // 中文說明：保存的是首頁預設。常用出發地先填提示文字，送出需求時才採用它。
+    function applySearchPreferences(preferences) {
+      const query = get("query");
+      const nextSuggestion = preferences.airport === "any" ? "" : preferences.airport + "出發";
+      if (!query.value.trim() || query.value === suggestedDeparture) query.value = nextSuggestion;
+      suggestedDeparture = nextSuggestion;
+      category = preferences.category;
+      get("sort").value = sortingModes[preferences.sort];
+      updateTabs();
+    }
+
+    function showPreferenceStatus(message = "", error = false) {
+      const errorMessage = get("settings-error");
+      errorMessage.hidden = !error;
+      errorMessage.textContent = error ? message : "";
+      get("settings-status").textContent = error ? "" : message;
+    }
+
+    preferenceForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const data = new FormData(preferenceForm);
+      const field = preferenceForm.elements.dropPercent;
+      const dropPercent = field.valueAsNumber;
+      if (!Number.isInteger(dropPercent) || dropPercent < 1 || dropPercent > 50) {
+        field.closest("details").open = true;
+        field.setAttribute("aria-invalid", "true");
+        showPreferenceStatus("請輸入 1～50 的整數作為降價提醒幅度。", true);
+        field.focus();
+        return;
+      }
+      const preferences = {
+        ...Object.fromEntries(searchPreferenceKeys.map(key => [key, data.get(key)])),
+        theme: document.documentElement.dataset.theme,
+        siteReminders: data.has("siteReminders"),
+        dropPercent,
+        clearance: data.has("clearance")
+      };
+      try {
+        localStorage.setItem(preferenceKey, JSON.stringify(preferences));
+        applySearchPreferences(preferences);
+        if (!currentRole) render();
+        showPreferenceStatus("已儲存設定。");
+      } catch { showPreferenceStatus("瀏覽器無法儲存設定，請重試。", true); }
+    });
+    preferenceForm.elements.dropPercent.addEventListener("input", () => preferenceForm.elements.dropPercent.removeAttribute("aria-invalid"));
+    get("close-settings").addEventListener("click", () => settingsDialog.close());
+    const settingsReset = get("settings-reset");
+    get("open-settings-reset").addEventListener("click", () => {
+      settingsReset.returnValue = "cancel";
+      settingsReset.showModal();
+    });
+    settingsReset.addEventListener("close", () => {
+      if (settingsReset.returnValue !== "reset") return;
+      try {
+        localStorage.removeItem(preferenceKey);
+        fillPreferenceForm(defaultPreferences);
+        applyTheme(defaultPreferences.theme);
+        applySearchPreferences(defaultPreferences);
+        if (!currentRole) render();
+        showPreferenceStatus("已恢復預設設定。");
+      } catch { showPreferenceStatus("瀏覽器無法恢復預設，請重試。", true); }
+    });
+    preferenceForm.querySelectorAll("[data-planned]").forEach(button => button.addEventListener("click", () => {
+      showPreferenceStatus(button.dataset.planned + "功能待串接。");
+      get("settings-status").scrollIntoView({block:"nearest"});
+    }));
 
     function changeRole(role, moveFocus = false) {
       const selected = rolePages.get(role);
@@ -931,25 +1088,30 @@ class AdminController {
     }
 
     get("open-settings").addEventListener("click", () => {
-      get("settings-dialog").showModal();
+      fillPreferenceForm(readPreferences());
+      preferenceForm.elements.dropPercent.removeAttribute("aria-invalid");
+      showPreferenceStatus();
+      settingsDialog.showModal();
       Array.from(roleButtons).find(button => button.dataset.demoRole === currentRole)?.focus();
     });
     roleButtons.forEach(button => button.addEventListener("click", () => {
-      get("settings-dialog").close();
+      settingsDialog.close();
       setDemoRole(button.dataset.demoRole);
     }));
     themeChoices.forEach(choice => choice.addEventListener("change", () => {
       applyTheme(choice.value);
-      try { localStorage.setItem(themeKey, JSON.stringify({...readPreferences(), theme:choice.value})); }
-      catch { /* 儲存受限時仍可立即預覽色調。 */ }
+      try { localStorage.setItem(preferenceKey, JSON.stringify({...readPreferences(), theme:choice.value})); }
+      catch { showPreferenceStatus("外觀已預覽，瀏覽器無法儲存設定。", true); }
     }));
     window.addEventListener("storage", event => {
-      if (event.key === themeKey || event.key === null) applyTheme(readPreferences().theme);
+      if (event.key === preferenceKey || event.key === null) applyTheme(readPreferences().theme);
       if (event.key !== SubmissionStore.key && event.key !== null) return;
       if (currentRole === "agency") refreshRole();
       else if (!currentRole) refreshCatalog();
     });
-    applyTheme(readPreferences().theme);
+    const initialPreferences = readPreferences();
+    applyTheme(initialPreferences.theme);
+    applySearchPreferences(initialPreferences);
     try { changeRole(sessionStorage.getItem(roleKey)); }
     catch { changeRole(""); }
   </script>
